@@ -4,16 +4,16 @@ This spec turns `docs/intent.md` into requirements and a design that can be buil
 
 ## Concerns
 
-The intent leaves these points open. Each has a default below, marked **(default)** where it's used, so the build isn't blocked. Answer any you'd like done differently.
+The intent left these points open. All eight are now decided; each requirement that depends on one names its concern.
 
 1. **Close date when a deal leaves Won or Lost. Decided:** the deal gets back the expected close date it had before it was won or lost, so a move made by mistake is fully undone. If it never had one (it was created as Won or Lost), the date stays as it is. See R7.6.
-2. **What "reaches a stage" means in the funnel.** We don't keep a full stage history per deal for the funnel. Default: a stage's funnel value is the value of every deal now at that stage or further along, with Won counting as having passed every open stage. Lost deals are left out, because we don't know how far they got.
-3. **Stage-change entries in the timeline.** Default: they are created by the app, can't be edited or deleted by hand, have no follow-up, and are deleted with their deal.
-4. **"Coming up" follow-ups.** Default: the dashboard shows every overdue follow-up, plus those due in the next 14 days, overdue first.
-5. **A deal's main contact from another organization.** Default: the deal form lists the deal's organization's contacts first, but any contact can be chosen.
-6. **A deal's activities in its contact's timeline.** Default: worked out when the timeline is read, so if a deal's main contact changes, the deal's activities move to the new contact's timeline.
-7. **Fonts offline.** The brand fonts come from Google Fonts, but the app must work without internet. Default: bundle them through the `@fontsource` npm packages instead of linking to Google.
-8. **Six stages, five brand colors.** Default: the four open stages use Sea Green, Marigold, Coral and Cerulean in that order; Won is Midnight and Lost is grey. Raspberry stays for things that need attention (late deals, overdue follow-ups).
+2. **What "reaches a stage" means in the funnel. Decided:** the funnel uses the stage-change entries the app already logs (R6.6). A deal counts at its furthest stage reached and at every stage before it. Won deals count at every stage up to Won; Lost deals count up to the furthest open stage they reached, so the funnel shows where deals drop out. See R9.6.
+3. **Stage-change entries in the timeline. Decided:** they are created by the app, can't be edited or deleted by hand, have no follow-up, and are deleted with their deal. Keeping them locked also keeps the funnel (concern 2) accurate. See R6.6.
+4. **"Coming up" follow-ups. Decided:** the dashboard shows every overdue follow-up, plus those due in the next 14 days, overdue first. Done ones are hidden. See R9.8.
+5. **A deal's main contact from another organization. Decided:** the deal form lists the deal's organization's contacts first, then everyone else, and any contact can be chosen.
+6. **A deal's activities in its contact's timeline. Decided:** worked out when the timeline is read, so if a deal's main contact changes, the deal's activities move to the new contact's timeline.
+7. **Fonts offline. Decided:** the brand fonts come from Google Fonts, but the app must work without internet, so we bundle them through the `@fontsource` npm packages instead of linking to Google.
+8. **Six stages, five brand colors. Decided:** the four open stages use Sea Green, Marigold, Coral and Cerulean in that order, following the brand order; Won is Midnight and Lost is Raspberry, the brand's fifth color. Raspberry is also used for things that need attention (late deals, overdue follow-ups).
 
 ## Requirements
 
@@ -81,16 +81,17 @@ Columns:
 
 - R6.1 From a contact or deal page you can log an activity: type, description, date and time (default now) and an optional follow-up date.
 - R6.2 A timeline lists entries newest first, by date and time.
-- R6.3 A contact's timeline shows the activities logged on them and those logged on deals where they're the main contact, each labelled with its deal. **(default, concern 6)**
+- R6.3 A contact's timeline shows the activities logged on them and those logged on deals where they're the main contact, each labelled with its deal. This is worked out when the timeline is read, so if a deal's main contact changes, its activities move to the new contact's timeline. **(concern 6)**
 - R6.4 Activities can be edited and deleted from the timeline.
 - R6.5 A follow-up shows its date, whether it's overdue, and a tick box to mark it done (and undo it).
-- R6.6 When a deal changes stage, by drag or by the form, a stage-change entry "Moved from Proposal to Negotiation" is added to its timeline with the current time. **(default, concern 3)**
+- R6.6 When a deal changes stage, by drag or by the form, a stage-change entry "Moved from Proposal to Negotiation" is added to its timeline with the current time. It can't be edited or deleted by hand and has no follow-up. **(concern 3)**
 
 ### R7. Deal rules
 
 - R7.1 Usual probabilities: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - R7.2 A new deal takes its stage's usual probability unless one is entered.
 - R7.3 When a deal changes stage it takes the new stage's usual probability. In the form, choosing a new stage fills in that probability, which can be changed before saving. A probability set by hand is kept until the stage changes.
+- R7.3a In the deal form, the main contact picker lists the deal's organization's contacts first, then everyone else. Any contact can be chosen, including one at another organization or with none. **(concern 5)**
 - R7.4 When a deal moves from an open stage to Won or Lost, the app remembers its expected close date, and its close date becomes today. It can still be edited. Moving between Won and Lost sets the close date to today again but keeps the remembered date.
 - R7.5 When a deal moves to Won, its main contact's status becomes customer.
 - R7.6 A Won or Lost deal can be moved back to an open stage. It takes that stage's probability, and its close date goes back to the expected close date remembered in R7.4. If none was remembered (the deal was created as Won or Lost), the close date stays as it is. Its contact's status is unchanged.
@@ -114,9 +115,9 @@ Columns:
 - R9.3 Line chart: revenue won per month, for the last 12 months ending with the current month.
 - R9.4 Bar chart: deals won and deals lost per month, same 12 months.
 - R9.5 Pipeline visual: the open value and expected revenue at each open stage, as a horizontal stacked bar or a set of bars in stage colors.
-- R9.6 Sales funnel: value reaching each stage, New to Won. **(default, concern 2)**
+- R9.6 Sales funnel: value reaching each stage, New to Won. A deal's furthest stage is the latest in the order New, Qualified, Proposal, Negotiation, Won among its current stage and every stage named in its stage-change entries (Lost doesn't count as a stage reached). The deal's value counts at that stage and every stage before it, so a deal created straight into Proposal also counts at New and Qualified. Deals in any state, open, won or lost, are included. **(concern 2)**
 - R9.7 Recent activity: the 10 latest timeline entries of any kind, including stage changes, each linking to its contact or deal.
-- R9.8 Follow-ups: overdue and coming up **(default, concern 4)**, each linking to its contact or deal, with a tick box to mark it done there.
+- R9.8 Follow-ups: every follow-up not yet done that is overdue or due in the next 14 days, overdue first, then by date. Each links to its contact or deal and has a tick box to mark it done there. One ticked done stays in the list, struck through, until the dashboard is next opened, so it can be undone. **(concern 4)**
 - R9.9 Months are grouped by a won or lost deal's close date. Months with nothing show as zero.
 - R9.10 The figures are fresh whenever the dashboard is opened, so a deal just won or a follow-up just logged shows straight away.
 
@@ -125,7 +126,7 @@ Columns:
 - R10.1 About 15 organizations across at least 6 industries, 40 contacts at every status, 30 deals and 80 activities.
 - R10.2 Deals at every stage: won and lost deals spread over the past 12 months, open deals due in the coming months, and 3 or 4 open deals running late.
 - R10.3 Activities spread over the past months, with several follow-ups overdue and several due in the next two weeks, and some done.
-- R10.4 Stage-change entries in the timelines of deals past New, consistent with their stage.
+- R10.4 Stage-change entries in the timelines of deals past New, consistent with their stage. Lost deals have entries showing how far they got before being lost, spread across the open stages, so the funnel shows drop-off at each stage.
 - R10.5 Dates are set relative to the day the seed runs, so the dashboard always looks current. The data is otherwise fixed (seeded random), so tests can rely on it.
 - R10.6 Names are realistic but made up: no real companies or people.
 
@@ -263,7 +264,7 @@ Pipeline moves use an optimistic update: the card and totals change in the cache
 ### Dashboard layout
 
 1. A row of five stat cards (R9.2). Figures in JetBrains Mono, large; labels in Instrument Sans, small. The overdue card turns Raspberry when there are any.
-2. Revenue won per month (line, Sea Green, with a soft fill under the line) beside deals won and lost per month (bars, Sea Green for won, grey for lost).
+2. Revenue won per month (line, Sea Green, with a soft fill under the line) beside deals won and lost per month (bars, Midnight for won, Raspberry for lost, matching the board's Won and Lost colors).
 3. The pipeline by stage (stacked horizontal bar of open value, a segment per open stage in stage colors, expected revenue shown on each) beside the funnel (bars narrowing from New to Won, with value and percentage of New).
 4. Follow-ups (overdue first, Raspberry date tag, tick box) beside recent activity (icon per type, one line each, relative time).
 
@@ -273,7 +274,7 @@ Charts have tooltips with exact figures. Axis labels use compact money ("$120K")
 
 - **Fonts:** Instrument Sans for headings and body; JetBrains Mono for money, percentages, counts and dates in tables; Instrument Serif only for the wordmark tagline ("Sales, in order.") in the sidebar.
 - **Ink:** Midnight `#073B4C` on light backgrounds.
-- **Stage colors (default, concern 8):** New Sea Green `#06D6A0`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Cerulean `#118AB2`, Won Midnight `#073B4C`, Lost grey `#9AAEB4`. Won and Lost columns on the board have a tinted background and their totals are shown as "Won $X" and "Lost $X", apart from the open totals.
+- **Stage colors (concern 8):** New Sea Green `#06D6A0`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Cerulean `#118AB2`, Won Midnight `#073B4C`, Lost Raspberry `#EF476F`. Won and Lost columns on the board have a tinted background and their totals are shown as "Won $X" and "Lost $X", apart from the open totals.
 - **Contact status colors:** lead Coral, qualified Marigold, customer Sea Green.
 - **Badges:** a light tint of the color as background, with a darkened shade of it as text, because Sea Green and Marigold are too bright for small text on white (Sea Green text `#05866A`, Marigold text `#8A6100`, Coral text `#A84A2E`). Filled buttons use Sea Green with Midnight text (primary) and Midnight outline-free secondary buttons on light grey.
 - **Alerts:** Raspberry `#EF476F` with white text for late deals, overdue follow-ups and delete buttons.
