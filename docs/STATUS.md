@@ -4,3 +4,4 @@ The project has not yet started.
 
 - **Plan:** `docs/intent.md` updated with the interview answers: what happens on delete, the pipeline's six columns, what Won and Lost do, the usual stage probabilities, which fields are required, how much sample data, the 12-month dashboard range, and the performance target.
 - **Design:** `docs/spec.md` written: numbered requirements (R1–R11) and the design (data model, API, frontend libraries, layout, brand use, tests). The eight concerns at the top are all decided: funnel from stage history, locked stage-change entries, follow-ups overdue plus 14 days, any contact as a deal's main contact, timelines following the current main contact, `@fontsource` fonts, and Lost in Raspberry.
+- **Mockups:** three directions for the dashboard and pipeline board in `docs/mockups/` (A Classic, B Focus, C Workbench), each as HTML with a PNG screenshot beside it. A direction still needs choosing.

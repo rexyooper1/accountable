@@ -1,0 +1,69 @@
+/* Shared tokens and shell for the Accountable mockups. Follows the brand skill and spec.md "Brand application". */
+:root {
+  --sea: #06D6A0; --sea-text: #05866A; --sea-tint: #E0F8F1;
+  --mari: #FFC145; --mari-text: #8A6100; --mari-tint: #FFF3D6;
+  --coral: #F78C6B; --coral-text: #A84A2E; --coral-tint: #FDE8E1;
+  --cer: #118AB2; --cer-text: #0E6F8F; --cer-tint: #DDEFF6;
+  --rasp: #EF476F; --rasp-text: #C22A50; --rasp-tint: #FDE4EA;
+  --mid: #073B4C; --mid-tint: #E2EAED;
+  --mist: #CDD8DB;
+  --bg: #F0F4F5;
+  --muted: #557680;
+  --soft: #EEF3F4;
+  --grid: #E6EDEF;
+  --shadow: 0 1px 2px rgba(7, 59, 76, .05), 0 4px 14px rgba(7, 59, 76, .04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Instrument Sans', system-ui, sans-serif; background: var(--bg); color: var(--mid); font-size: 14px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'zero' 0; }
+.muted { color: var(--muted); }
+a { color: inherit; text-decoration: none; }
+
+/* Shell */
+.app { display: flex; min-height: 100vh; }
+.side { width: 232px; flex-shrink: 0; background: var(--mid); color: var(--mist); padding: 26px 16px; display: flex; flex-direction: column; }
+.side.narrow { width: 208px; }
+.wordmark { padding: 0 10px 28px; }
+.wordmark b { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; color: #fff; letter-spacing: -.01em; }
+.wordmark b i { width: 22px; height: 22px; border-radius: 7px; background: var(--sea); display: inline-grid; place-items: center; }
+.wordmark span { display: block; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 16px; color: var(--mist); margin: 4px 0 0 31px; }
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav a { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 999px; color: var(--mist); font-weight: 500; font-size: 14.5px; }
+.nav a svg { width: 17px; height: 17px; opacity: .85; }
+.nav a.on { background: var(--sea); color: var(--mid); font-weight: 600; }
+.nav a.on svg { opacity: 1; }
+.side .foot { margin-top: auto; padding: 0 12px; font-size: 12.5px; color: #8FA9B1; }
+
+.main { flex: 1; min-width: 0; padding: 28px 32px 40px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.015em; }
+.head p { color: var(--muted); margin-top: 3px; }
+.actions { display: flex; gap: 10px; }
+
+.panel { background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
+.panel h2 { font-size: 15px; font-weight: 600; }
+.panel .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 12px; }
+
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 8px; padding: 9px 16px; font: 600 14px 'Instrument Sans', sans-serif; cursor: pointer; background: var(--sea); color: var(--mid); }
+.btn.secondary { background: var(--mid-tint); color: var(--mid); }
+.btn svg { width: 15px; height: 15px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.late { background: var(--rasp); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+/* Charts */
+.chart { display: block; overflow: visible; }
+.chart text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: var(--muted); }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Follow-ups and activity */
+.tick { width: 18px; height: 18px; border-radius: 6px; background: var(--soft); flex-shrink: 0; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px #B9CBD0; }
+.due { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; border-radius: 999px; padding: 2px 8px; white-space: nowrap; font-weight: 500; }
+.due.over { background: var(--rasp); color: #fff; }
+.due.soon { background: var(--soft); color: var(--mid); }
+.icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
+.icon svg { width: 15px; height: 15px; }
+.link { color: var(--cer-text); font-weight: 600; }

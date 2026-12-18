@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Classic · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup A: the spec's layout, as written. Four even rows, two panels each. */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 16px; }
+  .stat { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .stat .label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .stat .fig { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; margin-top: 8px; letter-spacing: -.02em; }
+  .stat .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat.alert { background: var(--rasp); color: #fff; }
+  .stat.alert .label, .stat.alert .note { color: #fff; opacity: .92; }
+  .row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .r2 { grid-template-columns: 3fr 2fr; }
+  .r3 { grid-template-columns: 3fr 2fr; }
+  .r4 { grid-template-columns: 1fr 1fr; }
+
+  .stack { display: flex; height: 54px; border-radius: 10px; overflow: hidden; gap: 3px; }
+  .seg { display: flex; flex-direction: column; justify-content: center; padding: 0 12px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .seg .mono { font-size: 13px; }
+  .stage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .stage-grid div { font-size: 12.5px; }
+  .stage-grid b { display: flex; align-items: center; gap: 7px; font-weight: 600; margin-bottom: 6px; }
+  .stage-grid .mono { display: block; font-size: 12.5px; }
+
+  .funnel { display: flex; flex-direction: column; gap: 7px; }
+  .frow { display: grid; grid-template-columns: 92px 1fr 54px; align-items: center; gap: 10px; font-size: 12.5px; }
+  .fbar { height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; margin: 0 auto; }
+  .frow .p { font-family: 'JetBrains Mono', monospace; text-align: right; color: var(--muted); }
+
+  .fu, .act { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+  .fu + .fu, .act + .act { box-shadow: 0 -1px 0 var(--grid); }
+  .fu-body, .act-body { flex: 1; min-width: 0; }
+  .fu-text, .act-text { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fu-meta, .act-body .link { font-size: 12.5px; }
+  .act-when { font-size: 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="shared.js"></script>
+<script>
+const T = TOTALS;
+const openStages = OPEN.map(k => ({ ...stage(k), ...stageTotals(k) }));
+const fmax = FUNNEL[0].value;
+
+document.getElementById('app').innerHTML = sidebar('dashboard') + `
+<main class="main">
+  <div class="head">
+    <div><h1>Dashboard</h1><p>How sales are going, as of 17 Dec 2026</p></div>
+    <div class="actions"><button class="btn secondary">${icon('note')}Log activity</button><button class="btn">${icon('plus')}Add deal</button></div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Revenue won this month</div><div class="fig">${money(T.wonThisMonth)}</div><div class="note">${money(REVENUE[10])} in November</div></div>
+    <div class="stat"><div class="label">Open pipeline</div><div class="fig">${money(T.openValue)}</div><div class="note">${T.openCount} open deals</div></div>
+    <div class="stat"><div class="label">Expected revenue</div><div class="fig">${money(T.expected)}</div><div class="note">Value × probability</div></div>
+    <div class="stat"><div class="label">Win rate, 12 months</div><div class="fig">${pct(T.winRate)}</div><div class="note">${WON_N.reduce((a,b)=>a+b)} won, ${LOST_N.reduce((a,b)=>a+b)} lost</div></div>
+    <div class="stat alert"><div class="label">Overdue follow-ups</div><div class="fig">${T.overdue}</div><div class="note">Oldest due 9 Dec</div></div>
+  </section>
+
+  <section class="row r2">
+    <div class="panel">
+      <div class="ph"><div><h2>Revenue won per month</h2><div class="sub">Jan to Dec 2026 · ${money(T.wonYear)} in total</div></div></div>
+      ${lineChart({ w: 640, h: 230, values: REVENUE, labels: MONTHS, id: 'rev' })}
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>Deals won and lost</h2><div class="sub">Per month, by close date</div></div>
+        <div class="legend"><span><i class="dot" style="background:var(--mid)"></i>Won</span><span><i class="dot" style="background:var(--rasp)"></i>Lost</span></div></div>
+      ${groupedBars({ w: 420, h: 230, labels: MONTHS, series: [{ name: 'Won', values: WON_N, color: '#073B4C' }, { name: 'Lost', values: LOST_N, color: '#EF476F' }] })}
+    </div>
+  </section>
+
+  <section class="row r3">
+    <div class="panel">
+      <div class="ph"><div><h2>Open pipeline by stage</h2><div class="sub">${money(T.openValue)} open · ${money(T.expected)} expected</div></div><a class="link" href="#">Open the board</a></div>
+      <div class="stack">${openStages.map(s => `<div class="seg" style="flex:${s.value};background:${s.color};color:${s.ink}" title="${s.name}: ${money(s.value)}"><span>${s.name}</span><span class="mono">${compact(s.value)}</span></div>`).join('')}</div>
+      <div class="stage-grid">${openStages.map(s => `<div><b><i class="dot" style="background:${s.color}"></i>${s.name}</b>
+        <span class="mono">${s.count} deals</span><span class="mono">${money(s.value)}</span><span class="mono muted">${money(s.expected)} exp.</span></div>`).join('')}</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>Sales funnel</h2><div class="sub">Value reaching each stage</div></div></div>
+      <div class="funnel">${FUNNEL.map(f => { const s = stage(f.key); return `<div class="frow"><span>${s.name}</span>
+        <div class="fbar" style="width:${f.value / fmax * 100}%;background:${s.color};color:${s.ink}" title="${s.name}: ${money(f.value)}">${compact(f.value)}</div>
+        <span class="p">${pct(f.value / fmax * 100)}</span></div>`; }).join('')}</div>
+    </div>
+  </section>
+
+  <section class="row r4">
+    <div class="panel">
+      <div class="ph"><div><h2>Follow-ups</h2><div class="sub">${T.overdue} overdue · ${FOLLOWUPS.length - T.overdue} in the next 14 days</div></div></div>
+      ${FOLLOWUPS.map(f => followupRow(f)).join('')}
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>Recent activity</h2><div class="sub">Latest 10 entries</div></div></div>
+      ${ACTIVITY.map(activityRow).join('')}
+    </div>
+  </section>
+</main>`;
+</script>
+</body>
+</html>

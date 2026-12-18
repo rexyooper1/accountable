@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Workbench · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup C: dense cards with a probability meter and expected revenue; columns are white panels. */
+  .stats { display: flex; gap: 10px; }
+  .st { background: #fff; border-radius: 10px; padding: 9px 14px; box-shadow: var(--shadow); font-size: 12px; color: var(--muted); }
+  .st b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--mid); font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .col { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 12px 10px 10px; }
+  .col.won { background: var(--mid-tint); box-shadow: none; }
+  .col.lost { background: var(--rasp-tint); box-shadow: none; }
+  .ch { padding: 0 4px; }
+  .ch .t { display: flex; align-items: center; justify-content: space-between; }
+  .ch .t b { font-size: 14px; display: inline-flex; gap: 7px; align-items: center; }
+  .ch .t .n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  .ch .v { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; margin-top: 8px; }
+  .ch .e { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+  .ch .sh { height: 5px; background: var(--soft); border-radius: 999px; margin: 9px 0 4px; overflow: hidden; }
+  .ch .sh div { height: 100%; border-radius: 999px; }
+  .ch .shl { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .ch .lates { display: inline-block; margin-left: 6px; color: var(--rasp-text); font-weight: 600; }
+  .cards { display: flex; flex-direction: column; gap: 6px; }
+  .card { border-radius: 9px; padding: 9px 10px; background: var(--soft); }
+  .col.won .card, .col.lost .card { background: #fff; }
+  .card .l1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .card .nm { font-weight: 600; font-size: 13px; line-height: 1.3; }
+  .card .l1 { margin-top: 6px; }
+  .card .exp { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .card .val { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .card .l2 { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meter { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+  .meter .m { flex: 1; height: 5px; background: #fff; border-radius: 999px; overflow: hidden; }
+  .meter .m div { height: 100%; border-radius: 999px; }
+  .meter span { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .card .l3 { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .card .l3 .mono { white-space: nowrap; }
+  .card.is-late { background: var(--rasp-tint); }
+  .card.is-late .meter .m { background: #fff; }
+  .card.focus { box-shadow: 0 0 0 2px var(--cer); }
+  .add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 7px; border-radius: 8px; border: 0; background: var(--soft); color: var(--mid); font: 600 12px 'Instrument Sans'; }
+  .add svg { width: 13px; height: 13px; }
+  .col.won .add, .col.lost .add { background: rgba(255,255,255,.7); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .hint kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: #fff; border-radius: 5px; padding: 1px 6px; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="shared.js"></script>
+<script>
+const T = TOTALS;
+function card(d) {
+  const s = stage(d.stage), closed = !OPEN.includes(d.stage);
+  return `<div class="card ${d.late ? 'is-late' : ''} ${d.name === 'Route planning' ? 'focus' : ''}">
+    <div class="nm">${d.name}</div>
+    <div class="l2">${d.org} · ${d.contact}</div>
+    ${closed ? '' : `<div class="meter"><div class="m"><div style="width:${d.prob}%;background:${s.color}"></div></div><span>${d.prob}%</span></div>`}
+    <div class="l1"><span class="val">${money(d.value)}</span>${closed ? '' : `<span class="mono exp">${money(d.expected)} exp.</span>`}</div>
+    <div class="l3"><span class="mono">${closed ? 'Closed ' : 'Close '}${shortDate(d.close)}</span>${d.late ? '<span class="late">Late</span>' : ''}</div>
+  </div>`;
+}
+function column(s) {
+  const t = stageTotals(s.key), closed = !OPEN.includes(s.key);
+  const lates = inStage(s.key).filter(d => d.late).length;
+  return `<section class="col ${s.key}">
+    <div class="ch">
+      <div class="t"><b><i class="dot" style="background:${s.color}"></i>${s.name}</b><span class="n">${t.count}</span></div>
+      <div class="v">${closed ? s.name + ' ' : ''}${money(t.value)}</div>
+      ${closed ? '<div class="e">Not in open totals</div><div style="height:22px"></div>' : `<div class="e">${money(t.expected)} expected</div>
+      <div class="sh"><div style="width:${t.value / T.openValue * 100}%;background:${s.color}"></div></div>
+      <div class="shl">${pct(t.value / T.openValue * 100)} of open value${lates ? `<span class="lates">${lates} late</span>` : ''}</div>`}
+    </div>
+    <div class="cards">${inStage(s.key).map(card).join('')}</div>
+    <button class="add">${icon('plus')}Add deal</button>
+  </section>`;
+}
+document.getElementById('app').innerHTML = sidebar('pipeline') + `
+<main class="main">
+  <div class="head">
+    <div><h1>Pipeline</h1><p>Drag a card to change its stage or its place in a column</p></div>
+    <div class="stats">
+      <div class="st">Open deals<b>${T.openCount}</b></div>
+      <div class="st">Open value<b>${money(T.openValue)}</b></div>
+      <div class="st">Expected revenue<b>${money(T.expected)}</b></div>
+      <button class="btn" style="align-self:center">${icon('plus')}Add deal</button>
+    </div>
+  </div>
+  <div class="board">${STAGES.map(column).join('')}</div>
+  <p class="hint">Keyboard: <kbd>Space</kbd> to pick up a card, arrow keys to move it, <kbd>Space</kbd> to drop, <kbd>Esc</kbd> to cancel.</p>
+</main>`;
+</script>
+</body>
+</html>

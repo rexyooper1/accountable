@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Classic · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup A: six equal columns, full cards, Won and Lost tinted. */
+  .summary { display: flex; gap: 28px; }
+  .summary div { font-size: 12.5px; color: var(--muted); }
+  .summary b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--mid); font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .col { border-radius: 12px; padding: 12px; background: var(--soft); min-height: 760px; }
+  .col.won { background: var(--mid-tint); }
+  .col.lost { background: var(--rasp-tint); }
+  .ch { padding: 4px 4px 12px; }
+  .ch .t { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .ch .t .n { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #fff; border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+  .ch .v { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .ch .e { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 10px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(7,59,76,.06); cursor: grab; }
+  .card .nm { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .card .org { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .vals { display: flex; justify-content: space-between; align-items: baseline; margin-top: 9px; font-family: 'JetBrains Mono', monospace; }
+  .card .vals b { font-size: 13.5px; font-weight: 600; }
+  .card .vals span { font-size: 11.5px; color: var(--muted); }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 11.5px; color: var(--muted); gap: 6px; }
+  .card .meta .who { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .meta svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .card .meta + .meta { margin-top: 3px; }
+  .card .late { white-space: nowrap; }
+  .card.dragging { transform: rotate(2deg); box-shadow: 0 10px 24px rgba(7,59,76,.18); }
+  .add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 8px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: 600 12.5px 'Instrument Sans'; }
+  .add svg { width: 14px; height: 14px; }
+  .drop { height: 64px; border-radius: 10px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 2px var(--cer); }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="shared.js"></script>
+<script>
+const T = TOTALS;
+function card(d, i) {
+  const s = stage(d.stage);
+  const closed = !OPEN.includes(d.stage);
+  return `<div class="card ${d.name === 'Booking system' ? 'dragging' : ''}">
+    <div class="nm">${d.name}</div>
+    <div class="org">${d.org}</div>
+    <div class="vals"><b>${money(d.value)}</b><span>${closed ? '' : d.prob + '%'}</span></div>
+    <div class="meta"><span class="who">${icon('user')}${d.contact}</span></div>
+    <div class="meta"><span class="who mono">${icon('calendar')}${shortDate(d.close)}</span>${d.late ? '<span class="late">Late</span>' : ''}</div>
+  </div>`;
+}
+function column(s) {
+  const t = stageTotals(s.key);
+  const closed = s.key === 'won' || s.key === 'lost';
+  const deals = inStage(s.key);
+  const cards = deals.map(card);
+  if (s.key === 'negotiation') cards.splice(1, 0, '<div class="drop" title="Drop here"></div>');
+  return `<section class="col ${s.key}">
+    <div class="ch">
+      <div class="t"><i class="dot" style="background:${s.color}"></i>${s.name}<span class="n">${t.count}</span></div>
+      <div class="v">${closed ? s.name + ' ' : ''}${money(t.value)}</div>
+      ${closed ? '<div class="e">Not in open totals</div>' : `<div class="e">${money(t.expected)} expected</div>`}
+    </div>
+    <div class="cards">${cards.join('')}</div>
+    <button class="add">${icon('plus')}Add deal</button>
+  </section>`;
+}
+document.getElementById('app').innerHTML = sidebar('pipeline') + `
+<main class="main">
+  <div class="head">
+    <div><h1>Pipeline</h1><p>Drag a card to change its stage or its place in a column</p></div>
+    <div class="summary">
+      <div>Open deals<b>${T.openCount}</b></div>
+      <div>Open value<b>${money(T.openValue)}</b></div>
+      <div>Expected revenue<b>${money(T.expected)}</b></div>
+    </div>
+    <div class="actions"><button class="btn">${icon('plus')}Add deal</button></div>
+  </div>
+  <div class="board">${STAGES.map(column).join('')}</div>
+</main>`;
+</script>
+</body>
+</html>
