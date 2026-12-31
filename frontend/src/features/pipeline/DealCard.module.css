@@ -1,0 +1,93 @@
+.card {
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgb(7 59 76 / 6%);
+  overflow-wrap: anywhere;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.card p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.card dl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card dd:global(.mono) {
+  white-space: nowrap;
+}
+
+.card dt {
+  flex-shrink: 0;
+}
+
+.card dd {
+  color: var(--ink);
+  text-align: right;
+}
+
+.card .value {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card .late {
+  color: var(--raspberry-text);
+  font-weight: 600;
+}
+
+.compact {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 12.5px;
+}
+
+.compact b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.compact :global(.mono) {
+  color: var(--ink);
+}

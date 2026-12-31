@@ -1,0 +1,20 @@
+.tick {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  color: var(--midnight);
+}
+
+.tick:hover {
+  box-shadow: inset 0 0 0 1.5px var(--sea-text);
+}
+
+.tick[data-state='checked'] {
+  background: var(--sea);
+  box-shadow: none;
+}

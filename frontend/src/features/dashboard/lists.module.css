@@ -1,0 +1,71 @@
+.group,
+.overdueGroup {
+  margin: 12px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.overdueGroup {
+  margin-top: 6px;
+  color: var(--raspberry-text);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.row + .row {
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.text {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.done .text {
+  color: var(--muted);
+}
+
+.about {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.activity .about {
+  line-height: 19.6px;
+}
+
+.due,
+.overdue {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.overdue {
+  background: var(--raspberry);
+  color: #fff;
+}
+
+.when {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}

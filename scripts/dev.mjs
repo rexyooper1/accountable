@@ -1,0 +1,87 @@
+// `npm run dev`: starts the backend and the frontend together and prints the one address to open.
+import net from 'node:net'
+import path from 'node:path'
+import concurrently from 'concurrently'
+
+const root = path.join(import.meta.dirname, '..')
+const webPort = readPort('ACCOUNTABLE_WEB_PORT', 5173)
+const apiPort = readPort('ACCOUNTABLE_API_PORT', 8000)
+
+for (const [port, variable] of [
+  [webPort, 'ACCOUNTABLE_WEB_PORT'],
+  [apiPort, 'ACCOUNTABLE_API_PORT'],
+]) {
+  if (await isTaken(port)) {
+    console.error(
+      `Accountable can't start: port ${port} is already being used by another program.\n` +
+        `Accountable may already be running in another window. If not, close the other program,\n` +
+        `or set ${variable} to a free port. docs/STATUS.md says how.`,
+    )
+    process.exit(1)
+  }
+}
+
+console.log('Starting Accountable...')
+
+const env = { ACCOUNTABLE_WEB_PORT: String(webPort), ACCOUNTABLE_API_PORT: String(apiPort) }
+const { result } = concurrently(
+  [
+    {
+      name: 'backend',
+      command: `uv run --directory backend uvicorn app.main:app --port ${apiPort} --log-level warning`,
+      env,
+    },
+    {
+      name: 'frontend',
+      // Vite would refuse to start beside another copy, but the tests must run while the app is open.
+      // Each port has its own cache (see vite.config.ts), so the copies don't get in each other's way.
+      command: 'npm run dev --silent --workspace frontend -- --logLevel warn --bypass-lock',
+      env,
+    },
+  ],
+  { cwd: root, killOthersOn: ['failure', 'success'], prefixColors: ['blue', 'green'] },
+)
+
+let stopped = false
+const finished = result.then(
+  () => (stopped = true),
+  () => {
+    stopped = true
+    process.exitCode = 1
+  },
+)
+
+await Promise.race([announceWhenReady(), finished])
+
+async function announceWhenReady() {
+  await answers(`http://127.0.0.1:${apiPort}/api/health`)
+  await answers(`http://127.0.0.1:${webPort}/`)
+  if (stopped) return
+  console.log(`\n  Accountable is running. Open http://localhost:${webPort}\n  Press Ctrl+C to stop it.\n`)
+}
+
+async function answers(url) {
+  while (!stopped) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {
+      // Not up yet.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+}
+
+function readPort(variable, usual) {
+  const port = Number(process.env[variable] || usual)
+  if (Number.isInteger(port) && port > 0 && port < 65536) return port
+  console.error(`${variable} must be a port number, such as ${usual}.`)
+  process.exit(1)
+}
+
+function isTaken(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer()
+    server.once('error', () => resolve(true))
+    server.listen(port, '127.0.0.1', () => server.close(() => resolve(false)))
+  })
+}

@@ -1,0 +1,72 @@
+/* The brand's colors (.claude/skills/brand/SKILL.md), with a tint and a darker text shade of each. */
+:root {
+  --sea: #06d6a0;
+  --sea-text: #05866a;
+  --sea-tint: #e0f8f1;
+  --marigold: #ffc145;
+  --marigold-text: #8a6100;
+  --marigold-tint: #fff3d6;
+  --coral: #f78c6b;
+  --coral-text: #a84a2e;
+  --coral-tint: #fde8e1;
+  --cerulean: #118ab2;
+  --cerulean-text: #0e6f8f;
+  --cerulean-tint: #ddeff6;
+  --raspberry: #ef476f;
+  --raspberry-text: #c22a50;
+  --raspberry-tint: #fde4ea;
+  --midnight: #073b4c;
+  --midnight-tint: #e2eaed;
+  --mist: #cdd8db;
+
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --soft: #eef3f4;
+  --line: #e6edef;
+  --control: #b9cbd0;
+  --ink: var(--midnight);
+  --muted: #557680;
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --shadow: 0 1px 2px rgb(7 59 76 / 5%), 0 4px 14px rgb(7 59 76 / 4%);
+}
+
+/* Anything marked with a stage gets that stage's colors. */
+[data-stage='new'] {
+  --stage: var(--sea);
+  --stage-text: var(--sea-text);
+  --stage-tint: var(--sea-tint);
+  --stage-ink: var(--midnight);
+}
+[data-stage='qualified'] {
+  --stage: var(--marigold);
+  --stage-text: var(--marigold-text);
+  --stage-tint: var(--marigold-tint);
+  --stage-ink: var(--midnight);
+}
+[data-stage='proposal'] {
+  --stage: var(--coral);
+  --stage-text: var(--coral-text);
+  --stage-tint: var(--coral-tint);
+  --stage-ink: var(--midnight);
+}
+[data-stage='negotiation'] {
+  --stage: var(--cerulean);
+  --stage-text: var(--cerulean-text);
+  --stage-tint: var(--cerulean-tint);
+  --stage-ink: #fff;
+}
+[data-stage='won'] {
+  --stage: var(--midnight);
+  --stage-text: var(--midnight);
+  --stage-tint: var(--midnight-tint);
+  --stage-ink: #fff;
+}
+[data-stage='lost'] {
+  --stage: var(--raspberry);
+  --stage-text: var(--raspberry-text);
+  --stage-tint: var(--raspberry-tint);
+  --stage-ink: #fff;
+}

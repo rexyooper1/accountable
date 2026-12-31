@@ -1,0 +1,10 @@
+.tip {
+  z-index: 5;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--midnight);
+  box-shadow: 0 6px 20px rgb(4 35 46 / 25%);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+}

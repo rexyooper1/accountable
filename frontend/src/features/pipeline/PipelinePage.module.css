@@ -1,0 +1,56 @@
+.overview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.overview dl {
+  display: flex;
+  gap: 26px;
+}
+
+.overview dt {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.overview dd {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.share {
+  display: flex;
+  gap: 3px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.share div {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 6px;
+  padding: 0 10px;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--stage-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: flex-grow 0.25s;
+}
+
+.share :global(.mono) {
+  font-weight: 500;
+  opacity: 0.9;
+}

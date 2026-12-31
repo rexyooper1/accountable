@@ -1,0 +1,17 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.details dd {
+  margin-top: 2px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

@@ -198,38 +198,38 @@ Every requirement in the spec, and the phase that completes it:
 ## Proof
 
 **Backend unit tests (pytest, a fresh database and a fixed today)**
-- [ ] Validation: each required field, bad email, negative value, probability outside 0 to 100, activity with both or neither of contact and deal
-- [ ] Deleting: organization unlinks, contact and deal remove their own activities, a contact's deals are kept, delete-impact counts are right
-- [ ] Stage changes: usual probability for all six stages, hand-set probability kept until the stage changes, same results through form and board
-- [ ] Close dates: open to Won and to Lost, Won to Lost, back to open with and without a remembered date
-- [ ] Winning makes the main contact a customer; reopening leaves the status alone; a deal with no contact can still be won
-- [ ] Positions: up, down, across columns, into an empty column, first and last place, new deal at the top
-- [ ] Timelines: newest first, a deal's activities follow its current main contact, stage-change entries can't be created, edited or deleted by hand
-- [ ] Dashboard: every figure against a small known data set, months with nothing, win rate with no closed deals, funnel for lost, reopened and skipped-stage deals
-- [ ] Follow-up edges: yesterday, today, day 14, day 15, done
-- [ ] Seed: counts, every stage and status, late deals, consistent stage history, same data on each run for the same day
-- [ ] Startup: a new database is seeded; an existing one is left untouched
+- [x] Validation: each required field, bad email, negative value, probability outside 0 to 100, activity with both or neither of contact and deal
+- [x] Deleting: organization unlinks, contact and deal remove their own activities, a contact's deals are kept, delete-impact counts are right
+- [x] Stage changes: usual probability for all six stages, hand-set probability kept until the stage changes, same results through form and board
+- [x] Close dates: open to Won and to Lost, Won to Lost, back to open with and without a remembered date
+- [x] Winning makes the main contact a customer; reopening leaves the status alone; a deal with no contact can still be won
+- [x] Positions: up, down, across columns, into an empty column, first and last place, new deal at the top
+- [x] Timelines: newest first, a deal's activities follow its current main contact, stage-change entries can't be created, edited or deleted by hand
+- [x] Dashboard: every figure against a small known data set, months with nothing, win rate with no closed deals, funnel for lost, reopened and skipped-stage deals
+- [x] Follow-up edges: yesterday, today, day 14, day 15, done
+- [x] Seed: counts, every stage and status, late deals, consistent stage history, same data on each run for the same day
+- [x] Startup: a new database is seeded; an existing one is left untouched
 
 **Frontend unit tests (Vitest, Testing Library)**
-- [ ] Money (with and without cents, compact) and date formatting
-- [ ] Late and overdue logic, including today itself
-- [ ] Deal form: a new stage fills in its probability, which can be overridden; contact picker order
-- [ ] Forms: messages beside the field, and nothing saved while invalid
-- [ ] Table: search, sort both ways, empty state
-- [ ] Board: totals after a move, Won and Lost left out of open totals, rollback when saving fails
-- [ ] Follow-up stays struck through after ticking, and can be undone
+- [x] Money (with and without cents, compact) and date formatting
+- [x] Late and overdue logic, including today itself
+- [x] Deal form: a new stage fills in its probability, which can be overridden; contact picker order
+- [x] Forms: messages beside the field, and nothing saved while invalid
+- [x] Table: search, sort both ways, empty state
+- [x] Board: totals after a move, Won and Lost left out of open totals, rollback when saving fails
+- [x] Follow-up stays struck through after ticking, and can be undone
 
 **End-to-end tests (Playwright, installed Chrome, seeded test database)**
-- [ ] The app opens on the dashboard, with data in all five sections
-- [ ] Organizations, contacts and deals: add, search, sort, edit, delete with the right confirm text, still correct after a refresh
-- [ ] Contacts filter by status; record pages link to each other
-- [ ] Board: drag across and within columns, refresh, same place; move a card by keyboard; add a deal in a column; a failed save puts the card back with a message
-- [ ] Win a deal: close date is today, contact becomes a customer, dashboard changes; then reopen it and the old date returns
-- [ ] Log an activity with a follow-up on a deal: it shows in both timelines and on the dashboard, and can be ticked done there
-- [ ] Changes survive an app restart; the reset command restores the sample data
-- [ ] No console errors and no requests to other sites on any page
+- [x] The app opens on the dashboard, with data in all five sections
+- [x] Organizations, contacts and deals: add, search, sort, edit, delete with the right confirm text, still correct after a refresh
+- [x] Contacts filter by status; record pages link to each other
+- [x] Board: drag across and within columns, refresh, same place; move a card by keyboard; add a deal in a column; a failed save puts the card back with a message
+- [x] Win a deal: close date is today, contact becomes a customer, dashboard changes; then reopen it and the old date returns
+- [x] Log an activity with a follow-up on a deal: it shows in both timelines and on the dashboard, and can be ticked done there
+- [x] Changes survive an app restart; the reset command restores the sample data
+- [x] No console errors and no requests to other sites on any page
 
 **By hand, before calling it done**
-- [ ] `npm test` passes from a clean clone, following only `docs/STATUS.md`
-- [ ] With 3,000 of each record, screens open and searches respond with no noticeable delay
-- [ ] Every section and action used in a real browser, each screen compared with mockup B and the brand at 1280 px and 1440 px
+- [x] `npm test` passes from a clean clone, following only `docs/STATUS.md`
+- [x] With 3,000 of each record, screens open and searches respond with no noticeable delay
+- [x] Every section and action used in a real browser, each screen compared with mockup B and the brand at 1280 px and 1440 px

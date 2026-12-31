@@ -1,0 +1,25 @@
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--midnight-tint);
+  color: var(--midnight);
+}
+
+.icon[data-type='call'] {
+  background: var(--sea-tint);
+  color: var(--sea-text);
+}
+
+.icon[data-type='email'] {
+  background: var(--cerulean-tint);
+  color: var(--cerulean-text);
+}
+
+.icon[data-type='note'] {
+  background: var(--marigold-tint);
+  color: var(--marigold-text);
+}

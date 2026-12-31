@@ -1,0 +1,28 @@
+.tip {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--midnight);
+  box-shadow: 0 6px 20px rgb(4 35 46 / 25%);
+  color: #fff;
+  font-size: 12.5px;
+}
+
+.tip p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.tip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 70%);
+}
+
+.tip span {
+  margin-left: auto;
+  padding-left: 10px;
+  font-weight: 600;
+}
