@@ -59,7 +59,7 @@ Goal: one command runs the app and one command tests it, before there is anythin
 
 ### Phase 2. Data and rules
 
-Goal: every business rule works and is tested before any screen depends on it. Uses my proposed answers in Risks unless you change them.
+Goal: every business rule works and is tested before any screen depends on it. Uses the answers in Risks.
 
 1. Create the four tables with their indexes, the "exactly one of contact or deal" check, and foreign keys switched on for every connection.
 2. Prove the delete rules: unlinking for organizations, removing activities for contacts and deals.
@@ -68,7 +68,7 @@ Goal: every business rule works and is tested before any screen depends on it. U
 5. Build board positions in the same file: insert at the top, move within a column, move across columns, renumber without gaps.
 6. Make each stage change and its side effects one transaction, so a failure leaves nothing half done.
 
-- **Completes:** R4.2, R4.3, R4.4, R7.1, R7.2, R7.4, R7.5, R7.6
+- **Completes:** R4.2, R4.3, R4.4, R7.1, R7.2, R7.2a, R7.4, R7.5, R7.6
 - **Starts:** R2.1, R2.2, R2.3, R2.4, R2.5, R6.6, R7.3, R8.3
 - **Done when:** the backend tests for validation, deleting, stage changes, close dates, winning and positions in Proof all pass.
 
@@ -163,18 +163,19 @@ Goal: prove the whole app works for a real person, and fix what doesn't.
 ### Added after the phases
 
 - **Organization timeline (2026-12-31):** the activities of an organization's contacts and deals on its page, from `GET /organizations/{id}/timeline`. Completes R6.3a and the timeline in R5.1.
+- **Second review (2026-12-31):** dates need a full year (R2.3a), a follow-up given a new date is to do again (R6.5), and the rules in Risks are part of the spec (R7.2a, R7.3).
 
 ### Traceability check
 
 Every requirement in the spec, and the phase that completes it:
 
 - **R1 Running it:** R1.6 in phase 1; R1.3 to R1.5 in phase 3; R1.1 in phase 7; R1.2 and R1.7 in phase 8
-- **R2 Records and fields:** R2.4 in phase 3; R2.1 to R2.3 in phase 4; R2.5 in phase 5
+- **R2 Records and fields:** R2.3a added after the phases; R2.4 in phase 3; R2.1 to R2.3 in phase 4; R2.5 in phase 5
 - **R3 Tables:** all in phase 4
 - **R4 Deleting:** R4.2 to R4.4 in phase 2; R4.1 in phase 4; R4.5 in phase 5
 - **R5 Record pages:** R5.1 (its timeline added after the phases) and R5.4 in phase 4; R5.2 and R5.3 in phase 5
 - **R6 Activities and timelines:** all in phase 5, except R6.3a, added after the phases
-- **R7 Deal rules:** R7.1, R7.2 and R7.4 to R7.6 in phase 2; R7.7 and R7.8 in phase 3; R7.3 and R7.3a in phase 4
+- **R7 Deal rules:** R7.1, R7.2, R7.2a and R7.4 to R7.6 in phase 2; R7.7 and R7.8 in phase 3; R7.3 and R7.3a in phase 4
 - **R8 Pipeline board:** all in phase 6
 - **R9 Dashboard:** R9.9 in phase 3; the rest in phase 7
 - **R10 Sample data:** all in phase 3
@@ -193,7 +194,7 @@ Every requirement in the spec, and the phase that completes it:
 - **Python version.** This machine's default is 3.14; the stack says 3.12. `uv` uses the pinned version and may download it on first install.
 - **Tests touching real data.** Tests always set `ACCOUNTABLE_DB_PATH`, and refuse to run against the default file.
 
-**Gaps in the spec: my proposed answers, please confirm**
+**Gaps in the spec: all settled as proposed, and now in the spec (R7.2a, R7.3, R8.4, R8.6)**
 - **A deal created directly as Won or Lost with no close date** would be missing from the monthly figures. Proposed: its close date becomes today.
 - **A deal created directly as Won:** R7.5 only covers deals that *move* to Won. Proposed: its main contact becomes a customer too.
 - **A stage changed in the form:** the spec doesn't say where the card lands. Proposed: the top of its new column, like a new deal.

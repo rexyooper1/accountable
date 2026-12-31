@@ -7,11 +7,13 @@ const root = path.join(import.meta.dirname, '..')
 const webPort = readPort('ACCOUNTABLE_WEB_PORT', 5173)
 const apiPort = readPort('ACCOUNTABLE_API_PORT', 8000)
 
-for (const [port, variable] of [
-  [webPort, 'ACCOUNTABLE_WEB_PORT'],
-  [apiPort, 'ACCOUNTABLE_API_PORT'],
+// People open "localhost", which can mean either address, so a program on the other one could answer
+// in our place. The backend is only ever reached at 127.0.0.1.
+for (const [port, variable, addresses] of [
+  [webPort, 'ACCOUNTABLE_WEB_PORT', ['127.0.0.1', '::1']],
+  [apiPort, 'ACCOUNTABLE_API_PORT', ['127.0.0.1']],
 ]) {
-  if (await isTaken(port)) {
+  if (await isTaken(port, addresses)) {
     console.error(
       `Accountable can't start: port ${port} is already being used by another program.\n` +
         `Accountable may already be running in another window. If not, close the other program,\n` +
@@ -78,12 +80,16 @@ function readPort(variable, usual) {
   process.exit(1)
 }
 
-async function isTaken(port) {
-  // "localhost" can mean either address, so a program on the other one could answer in our place.
-  return (await problemWith(port, '127.0.0.1')) !== undefined || (await problemWith(port, '::1')) === 'EADDRINUSE'
+async function isTaken(port, addresses) {
+  for (const address of addresses) {
+    const problem = await problemWith(port, address)
+    // Some computers have no ::1 at all, which is fine.
+    if (problem && (address !== '::1' || problem === 'EADDRINUSE')) return true
+  }
+  return false
 }
 
-/** Why a port can't be used at an address, if it can't. Some computers have no ::1 at all. */
+/** Why a port can't be used at an address, if it can't. */
 function problemWith(port, address) {
   return new Promise((resolve) => {
     const server = net.createServer()

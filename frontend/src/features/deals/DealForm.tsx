@@ -7,7 +7,7 @@ import { useContacts, useOrganizations, useSaveDeal } from '../../api/hooks'
 import type { Contact, Deal, Organization, Stage } from '../../api/types'
 import { FormDialog, FormDialogLoading, Input, Select } from '../../components/FormDialog'
 import { today } from '../../lib/dates'
-import { dollars, optionalId, optionalPercentage, optionalText, requiredId, requiredText } from '../../lib/fields'
+import { dollars, optionalDate, optionalId, optionalPercentage, requiredId, requiredText } from '../../lib/fields'
 import { isOpen, STAGES, usualProbability } from '../../lib/stages'
 import { closeDateFor, groupContacts } from './dealFields'
 
@@ -18,7 +18,7 @@ const schema = z.object({
   stage: z.enum(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']),
   value: dollars,
   probability: optionalPercentage,
-  close_date: optionalText,
+  close_date: optionalDate,
 })
 
 interface DealFormProps {

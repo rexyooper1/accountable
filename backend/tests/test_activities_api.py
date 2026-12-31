@@ -65,6 +65,15 @@ def test_removing_a_done_follow_up_clears_its_tick(client, saved):
     assert client.put(f"/api/activities/{activity}", json=ACTIVITY).json()["done"] is False
 
 
+@pytest.mark.parametrize("new_date, done", [("2026-12-20", True), ("2026-12-28", False)])
+def test_a_done_follow_up_is_to_do_again_only_when_its_date_changes(client, saved, new_date, done):
+    activity = saved.activity(contact_id=saved.contact(), follow_up_date=datetime(2026, 12, 20), done=True)
+    edited = client.put(f"/api/activities/{activity}", json=ACTIVITY | {"follow_up_date": new_date})
+    assert edited.json()["done"] is done
+    waiting = [entry["id"] for entry in client.get("/api/dashboard").json()["follow_ups"]]
+    assert waiting == ([] if done else [activity])
+
+
 def test_missing_activities_are_a_404(client):
     assert client.put("/api/activities/9", json=ACTIVITY).status_code == 404
     assert client.patch("/api/activities/9/done", json={"done": True}).status_code == 404

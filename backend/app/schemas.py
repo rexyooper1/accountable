@@ -56,13 +56,23 @@ def _looks_like_email(value: str | None) -> str | None:
     return value
 
 
+def _full_year(value: date | None) -> date | None:
+    """Refuses the year 27, which is what a date field makes of a year typed with two digits."""
+    if value is not None and value.year < 1900:
+        raise ValueError("not a full year")
+    return value
+
+
 def _to_local_time(value: datetime) -> datetime:
     return value.astimezone().replace(tzinfo=None) if value.tzinfo else value
 
 
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 OptionalText = Annotated[str | None, BeforeValidator(_blank_to_none)]
-OptionalDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
+OptionalDate = Annotated[
+    date | None, BeforeValidator(_blank_to_none), AfterValidator(_full_year)
+]
+LocalTime = Annotated[datetime, AfterValidator(_full_year), AfterValidator(_to_local_time)]
 
 
 class OrganizationIn(BaseModel):
@@ -105,7 +115,7 @@ class MoveIn(BaseModel):
 class ActivityIn(BaseModel):
     type: ActivityType
     description: RequiredText
-    occurred_at: Annotated[datetime, AfterValidator(_to_local_time)]
+    occurred_at: LocalTime
     follow_up_date: OptionalDate = None
     contact_id: int | None = None
     deal_id: int | None = None
@@ -116,7 +126,7 @@ class ActivityUpdate(BaseModel):
 
     type: ActivityType
     description: RequiredText
-    occurred_at: Annotated[datetime, AfterValidator(_to_local_time)]
+    occurred_at: LocalTime
     follow_up_date: OptionalDate = None
 
 

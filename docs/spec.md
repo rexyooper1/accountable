@@ -41,6 +41,7 @@ Numbered so the plan and tests can refer to them.
 - R2.1 A new contact's status is lead unless chosen otherwise.
 - R2.2 An email, when given, must look like an email address. The form says so next to the field and won't save.
 - R2.3 Value is a whole or decimal number of US dollars, zero or more.
+- R2.3a Dates need the year in full. A year typed with two digits (which a date field turns into the year 27) is refused, with a message next to the field.
 - R2.4 An activity belongs to exactly one contact or one deal.
 - R2.5 Missing required fields are shown next to the field, in plain words ("Enter a name"), and the form won't save.
 
@@ -84,14 +85,15 @@ Columns:
 - R6.3 A contact's timeline shows the activities logged on them and those logged on deals where they're the main contact, each labelled with its deal. This is worked out when the timeline is read, so if a deal's main contact changes, its activities move to the new contact's timeline. **(concern 6)**
 - R6.3a An organization's timeline shows the activities logged on its contacts and on its deals, each linking to that contact or deal. A deal counts by its own organization, not its main contact's. Follow-ups can be ticked there, but activities are logged, edited and deleted on the contact's or deal's page.
 - R6.4 Activities can be edited and deleted from a contact's or deal's timeline.
-- R6.5 A follow-up shows its date, whether it's overdue, and a tick box to mark it done (and undo it).
+- R6.5 A follow-up shows its date, whether it's overdue, and a tick box to mark it done (and undo it). Changing its date makes it a follow-up still to be done, even if the old one was ticked.
 - R6.6 When a deal changes stage, by drag or by the form, a stage-change entry "Moved from Proposal to Negotiation" is added to its timeline with the current time. It can't be edited or deleted by hand and has no follow-up. **(concern 3)**
 
 ### R7. Deal rules
 
 - R7.1 Usual probabilities: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - R7.2 A new deal takes its stage's usual probability unless one is entered.
-- R7.3 When a deal changes stage it takes the new stage's usual probability. In the form, choosing a new stage fills in that probability, which can be changed before saving. A probability set by hand is kept until the stage changes.
+- R7.2a A deal created as Won or Lost with no close date gets today as its close date, so that it counts in the monthly figures. Creating a deal as Won also makes its main contact a customer.
+- R7.3 When a deal changes stage it takes the new stage's usual probability. In the form, choosing a new stage fills in that probability, which can be changed before saving. A probability set by hand is kept until the stage changes. A deal whose stage is changed in the form goes to the top of its new column on the board.
 - R7.3a In the deal form, the main contact picker lists the deal's organization's contacts first, then everyone else. Any contact can be chosen, including one at another organization or with none. **(concern 5)**
 - R7.4 When a deal moves from an open stage to Won or Lost, the app remembers its expected close date, and its close date becomes today. It can still be edited. Moving between Won and Lost sets the close date to today again but keeps the remembered date.
 - R7.5 When a deal moves to Won, its main contact's status becomes customer.
@@ -216,6 +218,7 @@ API (all JSON, under `/api`):
 | `GET /dashboard` | everything in R9 in one response, computed for today |
 
 - Validation errors return 422 with a message per field, which the forms show next to the field.
+- An unexpected error returns 500 with a plain message, and its details are printed in the terminal.
 - Missing records return 404. Breaking a rule (editing a stage-change entry, an activity with both a contact and a deal) returns 400 with a plain message.
 - The backend only answers requests addressed to `localhost` or `127.0.0.1`. There's no sign-in, so this stops another website from pointing its own name at this computer to read or change the data. Anything else gets a 400.
 - "Today" comes from one function, so tests can fix the date.

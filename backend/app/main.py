@@ -43,6 +43,12 @@ def create_app() -> FastAPI:
     def invalid_fields(_request: Request, error: InvalidFields) -> JSONResponse:
         return JSONResponse({"detail": str(error), "fields": error.fields}, 422)
 
+    @app.exception_handler(Exception)
+    def unexpected(_request: Request, _error: Exception) -> JSONResponse:
+        # The error itself is still printed in the terminal.
+        detail = "Something went wrong in Accountable. Try again, or restart it if it keeps happening."
+        return JSONResponse({"detail": detail}, 500)
+
     @app.exception_handler(RequestValidationError)
     def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
         return invalid_fields(request, InvalidFields(field_messages(error.errors())))

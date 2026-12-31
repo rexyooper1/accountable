@@ -6,13 +6,13 @@ import { useContacts, useDeals, useLogActivity, useSaveActivity } from '../../ap
 import type { ActivityTarget, Contact, Deal, Entry } from '../../api/types'
 import { FormDialog, FormDialogLoading, Input, Select, Textarea } from '../../components/FormDialog'
 import { nowExactly, nowForInput } from '../../lib/dates'
-import { optionalText, requiredText } from '../../lib/fields'
+import { optionalDate, requiredDateTime, requiredText } from '../../lib/fields'
 
 const fields = z.object({
   type: z.enum(['note', 'call', 'email']),
   description: requiredText('Enter a description'),
-  occurred_at: requiredText('Enter a date and time'),
-  follow_up_date: optionalText,
+  occurred_at: requiredDateTime,
+  follow_up_date: optionalDate,
 })
 
 function ActivityFields() {

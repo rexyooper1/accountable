@@ -28,9 +28,10 @@ def log(form: ActivityIn, conn: Writing):
 
 @router.put("/{id}", response_model=EntryOut)
 def change(id: int, form: ActivityUpdate, conn: Writing):
-    _get_editable(conn, id)
+    before = _get_editable(conn, id)
     values = form.model_dump()
-    if form.follow_up_date is None:
+    # A new date is a new follow-up, still to be done.
+    if form.follow_up_date != before["follow_up_date"]:
         values["done"] = False
     return _save(conn, id, values)
 

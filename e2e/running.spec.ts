@@ -50,6 +50,24 @@ for (const [index, address] of ['127.0.0.1', '::1'].entries()) {
   })
 }
 
+test('a program on the other address of the backend’s port is not in the way', async ({}, info) => {
+  // Only the frontend talks to the backend, and always at 127.0.0.1.
+  const app = new App(30 + info.parallelIndex)
+  app.deleteDatabase()
+  const other = net.createServer().listen(8470 + info.parallelIndex, '::1')
+  const listening = await new Promise((resolve) => {
+    other.once('listening', () => resolve(true))
+    other.once('error', () => resolve(false))
+  })
+  test.skip(!listening, 'This computer has no ::1')
+  try {
+    await app.start()
+  } finally {
+    await app.stop()
+    other.close()
+  }
+})
+
 test('deleting a deal from its page goes back to the list', async ({ page }) => {
   await page.goto('/deals')
   await row(page, 'ERP integration').getByRole('link').click()

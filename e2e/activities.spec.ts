@@ -37,6 +37,29 @@ test('an activity logged on a deal shows on the deal and on its main contact', a
   await expect(page.getByText('Agreed the demo date')).toHaveCount(0)
 })
 
+test('a finished follow-up given a new date is back on the dashboard', async ({ page }) => {
+  await page.goto('/deals')
+  await page.getByRole('link', { name: 'ERP integration' }).click()
+  await page.getByRole('button', { name: 'Log activity' }).click()
+  await dialog(page).getByLabel('Description').fill('Ring about renewal')
+  await dialog(page).getByLabel('Follow-up date').fill('2020-02-03')
+  await dialog(page).getByRole('button', { name: 'Log activity' }).click()
+  const entry = page.getByRole('region', { name: 'Timeline' }).getByRole('listitem').first()
+  await entry.getByRole('checkbox').click()
+  await expect(entry).toContainText('Done · 3 Feb 2020')
+
+  // The year has to be in full.
+  await entry.getByRole('button', { name: /^Edit/ }).click()
+  await dialog(page).getByLabel('Follow-up date').fill('0020-02-04')
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(dialog(page)).toContainText('Enter the year in full')
+  await dialog(page).getByLabel('Follow-up date').fill('2020-02-04')
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(entry).toContainText('Overdue · 4 Feb 2020')
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Follow-ups' })).toContainText('Ring about renewal')
+})
+
 test('a deal’s activities move to its new main contact, and a stage change is logged', async ({ page }) => {
   await page.goto('/deals')
   await page.getByRole('link', { name: 'ERP integration' }).click()

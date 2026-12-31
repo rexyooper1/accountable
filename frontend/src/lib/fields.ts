@@ -16,6 +16,19 @@ export const optionalEmail = z
   .regex(/^$|^[^\s@]+@[^\s@]+\.[^\s@.]+$/, 'Enter an email address like name@example.com')
   .transform((text) => text || null)
 
+// A date field makes the year 27 of a year typed with two digits.
+const fullYear = [/^$|^(19|[2-9]\d)\d\d-/, 'Enter the year in full, such as 2027'] as const
+
+export const optionalDate = z
+  .string()
+  .regex(...fullYear)
+  .transform((date) => date || null)
+
+export const requiredDateTime = z
+  .string()
+  .min(1, 'Enter a date and time')
+  .regex(...fullYear)
+
 /** A choice of record: a select holds its id as text, or nothing. */
 export const optionalId = z.string().transform((id) => (id ? Number(id) : null))
 export const requiredId = (message: string) => z.string().min(1, message).transform(Number)

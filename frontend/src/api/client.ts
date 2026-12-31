@@ -29,7 +29,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 
   const reply = await response.json().catch(() => null)
   if (response.ok) return reply as T
-  // The backend always explains itself. Without an explanation, it's the proxy saying it's down.
+  // The backend always explains itself, even when it fails. Without an explanation, it's the proxy saying it's down.
   throw new ApiError(reply?.detail ?? NOT_RESPONDING, response.status, reply?.fields)
 }
 

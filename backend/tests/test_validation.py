@@ -113,3 +113,18 @@ def test_a_time_with_a_zone_becomes_local_time():
 
 def test_a_place_on_the_board_cannot_be_negative():
     assert "index" in messages(MoveIn, stage="new", index=-1)
+
+
+@pytest.mark.parametrize("year, accepted", [("0027", False), ("1899", False), ("1900", True), ("2027", True)])
+def test_a_year_typed_with_two_digits_is_refused(client, saved, year, accepted):
+    status = 201 if accepted else 422
+    deal = {"name": "Website", "stage": "new", "value": 1, "organization_id": saved.organization()}
+    added = client.post("/api/deals", json=deal | {"close_date": f"{year}-03-15"})
+    assert added.status_code == status
+
+    activity = {"type": "note", "description": "Hello", "contact_id": saved.contact()}
+    for dates in (
+        {"occurred_at": f"{year}-03-15T09:00"},
+        {"occurred_at": "2026-12-15T09:00", "follow_up_date": f"{year}-03-15"},
+    ):
+        assert client.post("/api/activities", json=activity | dates).status_code == status
