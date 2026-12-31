@@ -1,5 +1,7 @@
 # Mockups
 
+**Decided (2026-12-31): B · Focus, for both the dashboard and the pipeline board.** A and C are kept for reference only.
+
 Three directions for the dashboard and the pipeline board. Each follows `docs/spec.md` (layout, brand application, concerns 2, 4 and 8) and the brand skill. Open any HTML file in a browser; the PNG beside it is a 1440 px wide screenshot.
 
 | | Dashboard | Pipeline |

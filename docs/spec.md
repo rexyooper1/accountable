@@ -101,7 +101,7 @@ Columns:
 ### R8. Pipeline board
 
 - R8.1 Six columns, in order: New, Qualified, Proposal, Negotiation, Won, Lost. Won and Lost look different from the open columns.
-- R8.2 Each card shows the deal name, organization, value, probability, close date and main contact, and is marked when late. Clicking it opens the deal.
+- R8.2 Each card shows the deal name, organization, value, probability, close date and main contact, and is marked when late. Won and Lost use compact cards with only the deal name, value and close date. Clicking a card opens the deal.
 - R8.3 Drag a card to another column to change its stage (with R7's rules), or within a column to change its place. It stays exactly where it was dropped, after a refresh too.
 - R8.4 The board header shows the count, total value and expected revenue of all open deals. Each column header shows its own count, total value and expected revenue.
 - R8.5 Totals update the moment a card is dropped, before the server replies. If saving fails, the card goes back and a message says so.
@@ -263,12 +263,21 @@ Pipeline moves use an optimistic update: the card and totals change in the cache
 
 ### Dashboard layout
 
-1. A row of five stat cards (R9.2). Figures in JetBrains Mono, large; labels in Instrument Sans, small. The overdue card turns Raspberry when there are any.
-2. Revenue won per month (line, Sea Green, with a soft fill under the line) beside deals won and lost per month (bars, Midnight for won, Raspberry for lost, matching the board's Won and Lost colors).
-3. The pipeline by stage (stacked horizontal bar of open value, a segment per open stage in stage colors, expected revenue shown on each) beside the funnel (bars narrowing from New to Won, with value and percentage of New).
-4. Follow-ups (overdue first, Raspberry date tag, tick box) beside recent activity (icon per type, one line each, relative time).
+Mockup B · Focus, chosen 2026-12-31: `docs/mockups/b-focus-dashboard.html`. Where a mockup and a requirement differ, the requirement wins.
+
+1. One large panel. On the left, the summary figures (R9.2): revenue won this month, large, with its change on the month before; under it, open pipeline, expected revenue, win rate and overdue follow-ups, one per line. The overdue count turns Raspberry when there are any. On the right, revenue won per month (line, Sea Green, with a soft fill under the line). Figures in JetBrains Mono; labels in Instrument Sans.
+2. The open pipeline, full width: a stacked horizontal bar of open value, a segment per open stage in stage colors, above four tinted stage tiles, each with its deal count, open value, expected revenue and share of open value. A link opens the board.
+3. The funnel (centered bars narrowing from New to Won, with value and percentage of New) beside deals won and lost per month (bars, Midnight for won, Raspberry for lost, matching the board's Won and Lost colors).
+4. Follow-ups, split into Overdue (Raspberry date tag) and Coming up, each with its count and a tick box per row, beside recent activity (icon per type, one line each, relative time).
 
 Charts have tooltips with exact figures. Axis labels use compact money ("$120K"); tooltips use full money ("$120,500").
+
+### Pipeline board layout
+
+Mockup B · Focus, chosen 2026-12-31: `docs/mockups/b-focus-pipeline.html`.
+
+- A panel above the board shows the open totals (R8.4) beside a bar of open value by stage, in stage colors.
+- The four open stages share most of the width and have full cards (R8.2). Won and Lost are narrow columns (about 168 px) of compact cards.
 
 ### Brand application
 
