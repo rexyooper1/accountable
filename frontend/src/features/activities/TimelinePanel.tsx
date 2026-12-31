@@ -31,9 +31,8 @@ export function TimelinePanel({ kind, id }: { kind: 'contacts' | 'deals'; id: nu
           entries.length ? (
             <Timeline
               entries={entries}
-              labelDeals={kind === 'contacts'}
-              onEdit={setEditing}
-              onDelete={setDeleting}
+              linked={kind === 'contacts' ? 'deals' : 'none'}
+              change={{ onEdit: setEditing, onDelete: setDeleting }}
             />
           ) : (
             <Empty>Nothing logged yet. Log a note, call or email to get started.</Empty>

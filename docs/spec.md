@@ -72,7 +72,7 @@ Columns:
 
 ### R5. Record pages
 
-- R5.1 Organization page: its details, its contacts and its deals, each as a short table with links.
+- R5.1 Organization page: its details, its contacts and its deals, each as a short table with links, and its timeline.
 - R5.2 Contact page: their details, a link to their organization, their deals, and their timeline.
 - R5.3 Deal page: its details (stage, value, probability, expected revenue, close date, organization, main contact) and its timeline.
 - R5.4 Each page has Edit and Delete for the record itself.
@@ -82,7 +82,8 @@ Columns:
 - R6.1 From a contact or deal page you can log an activity: type, description, date and time (default now) and an optional follow-up date.
 - R6.2 A timeline lists entries newest first, by date and time.
 - R6.3 A contact's timeline shows the activities logged on them and those logged on deals where they're the main contact, each labelled with its deal. This is worked out when the timeline is read, so if a deal's main contact changes, its activities move to the new contact's timeline. **(concern 6)**
-- R6.4 Activities can be edited and deleted from the timeline.
+- R6.3a An organization's timeline shows the activities logged on its contacts and on its deals, each linking to that contact or deal. A deal counts by its own organization, not its main contact's. Follow-ups can be ticked there, but activities are logged, edited and deleted on the contact's or deal's page.
+- R6.4 Activities can be edited and deleted from a contact's or deal's timeline.
 - R6.5 A follow-up shows its date, whether it's overdue, and a tick box to mark it done (and undo it).
 - R6.6 When a deal changes stage, by drag or by the form, a stage-change entry "Moved from Proposal to Negotiation" is added to its timeline with the current time. It can't be edited or deleted by hand and has no follow-up. **(concern 3)**
 
@@ -199,6 +200,7 @@ API (all JSON, under `/api`):
 |---|---|
 | `GET /organizations` | all, with contact count, open deal count and open value |
 | `POST /organizations`, `GET/PUT/DELETE /organizations/{id}` | create, read with contacts and deals, update, delete |
+| `GET /organizations/{id}/timeline` | activities of its contacts and its deals, newest first |
 | `GET /organizations/{id}/delete-impact` | counts for the delete dialog |
 | `GET /contacts?status=` | all, with organization name |
 | `POST /contacts`, `GET/PUT/DELETE /contacts/{id}` | create, read with organization and deals, update, delete |

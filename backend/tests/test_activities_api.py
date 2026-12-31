@@ -125,6 +125,30 @@ def test_a_deals_activities_follow_its_current_main_contact(client, saved):
     assert timeline(client, "contacts", after) == ["on the deal"]
 
 
-@pytest.mark.parametrize("kind", ["contacts", "deals"])
+def test_an_organizations_timeline_joins_those_of_its_contacts_and_deals(client, saved):
+    org, other = saved.organization(), saved.organization("Fabrikam")
+    ana = saved.contact("Ana", organization_id=org)
+    joel = saved.contact("Joel", organization_id=other)
+    # People can lead another organization's deals, which stay in that organization's timeline.
+    website = saved.deal("Website", organization_id=org, contact_id=ana)
+    led_by_joel = saved.deal("Audit", organization_id=org, contact_id=joel)
+    fabrikams = saved.deal("Fabrikam deal", organization_id=other, contact_id=ana)
+    saved.activity(contact_id=ana, description="with Ana", occurred_at=datetime(2026, 12, 2))
+    saved.activity(deal_id=website, description="on Website", occurred_at=datetime(2026, 12, 3))
+    saved.activity(deal_id=led_by_joel, description="on Audit", occurred_at=datetime(2026, 12, 1))
+    saved.activity(contact_id=joel, description="with Joel")
+    saved.activity(deal_id=fabrikams, description="on Fabrikam's deal")
+    saved.activity(contact_id=saved.contact("Freelancer"), description="with no organization")
+
+    entries = client.get(f"/api/organizations/{org}/timeline").json()
+
+    assert [(entry["description"], entry["contact_name"], entry["deal_name"]) for entry in entries] == [
+        ("on Website", None, "Website"),
+        ("with Ana", "Ana", None),
+        ("on Audit", None, "Audit"),
+    ]
+
+
+@pytest.mark.parametrize("kind", ["organizations", "contacts", "deals"])
 def test_the_timeline_of_a_missing_record_is_a_404(client, kind):
     assert client.get(f"/api/{kind}/9/timeline").status_code == 404

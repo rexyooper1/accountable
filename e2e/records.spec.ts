@@ -141,7 +141,7 @@ test('record pages link to each other, and can edit and delete their record', as
   await page.goto('/organizations')
   await row(page, 'Kestrel Manufacturing').getByText('Manufacturing', { exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Kestrel Manufacturing' })).toBeVisible()
-  await page.getByRole('link', { name: 'Joel Haddad' }).click()
+  await page.getByRole('region', { name: 'Contacts' }).getByRole('link', { name: 'Joel Haddad' }).click()
   await expect(page.getByRole('heading', { name: 'Joel Haddad' })).toBeVisible()
   await page.getByRole('link', { name: 'ERP integration' }).first().click()
   await expect(page.getByRole('heading', { name: 'ERP integration' })).toBeVisible()

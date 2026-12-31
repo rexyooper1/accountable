@@ -4,8 +4,8 @@ from sqlalchemy import insert, update
 from app import clock
 from app.db import contacts, deals, organizations
 from app.routers.connections import Reading, Writing
-from app.schemas import DeleteImpact, OrganizationIn, OrganizationOut, OrganizationPage
-from app.services import records
+from app.schemas import DeleteImpact, EntryOut, OrganizationIn, OrganizationOut, OrganizationPage
+from app.services import records, timeline
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -42,6 +42,12 @@ def change(id: int, form: OrganizationIn, conn: Writing):
 def delete(id: int, conn: Writing):
     records.check_exists(conn, organizations, id)
     conn.execute(organizations.delete().where(organizations.c.id == id))
+
+
+@router.get("/{id}/timeline", response_model=list[EntryOut])
+def read_timeline(id: int, conn: Reading):
+    records.check_exists(conn, organizations, id)
+    return timeline.for_organization(conn, id)
 
 
 @router.get("/{id}/delete-impact", response_model=DeleteImpact)

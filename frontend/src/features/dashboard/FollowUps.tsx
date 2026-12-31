@@ -5,7 +5,7 @@ import { Panel } from '../../components/Panel'
 import { Empty } from '../../components/States'
 import { shortDate } from '../../lib/dates'
 import { withTicked } from '../../lib/followUps'
-import { EntryLink } from './EntryLink'
+import { EntryLink } from '../../components/EntryLink'
 import styles from './lists.module.css'
 
 export function FollowUps({ followUps, today }: { followUps: Entry[]; today: string }) {

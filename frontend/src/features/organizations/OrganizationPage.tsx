@@ -17,6 +17,7 @@ import { useRecordId } from '../../lib/useRecordId'
 import { ContactForm } from '../contacts/ContactForm'
 import { DealForm } from '../deals/DealForm'
 import { OrganizationForm } from './OrganizationForm'
+import { OrganizationTimeline } from './OrganizationTimeline'
 
 export function OrganizationPage() {
   const organization = useOrganization(useRecordId())
@@ -78,6 +79,7 @@ function LoadedPage({ organization }: { organization: Page }) {
       >
         {deals.length ? <DealList deals={deals} /> : <Empty>No deals here yet.</Empty>}
       </Panel>
+      <OrganizationTimeline id={id} />
 
       {dialog === 'edit' && <OrganizationForm organization={organization} onClose={close} />}
       {dialog === 'contact' && <ContactForm organizationId={id} onClose={close} />}

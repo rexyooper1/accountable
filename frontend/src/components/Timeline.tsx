@@ -1,8 +1,8 @@
-import { Link } from 'react-router'
 import type { Entry } from '../api/types'
 import { formatDate, formatDateTime, today } from '../lib/dates'
 import { isOverdue } from '../lib/stages'
 import { EntryIcon } from './EntryIcon'
+import { EntryLink } from './EntryLink'
 import { FollowUpCheck } from './FollowUpCheck'
 import { RowActions } from './RowActions'
 import styles from './Timeline.module.css'
@@ -10,13 +10,13 @@ import styles from './Timeline.module.css'
 interface TimelineProps {
   /** Newest first. */
   entries: Entry[]
-  /** Labels each entry logged on a deal with that deal, for a contact's timeline. */
-  labelDeals: boolean
-  onEdit: (entry: Entry) => void
-  onDelete: (entry: Entry) => void
+  /** Which entries link to the contact or deal they were logged on. */
+  linked: 'none' | 'deals' | 'all'
+  /** Without it, the entries can't be edited or deleted here. */
+  change?: { onEdit: (entry: Entry) => void; onDelete: (entry: Entry) => void }
 }
 
-export function Timeline({ entries, labelDeals, onEdit, onDelete }: TimelineProps) {
+export function Timeline({ entries, linked, change }: TimelineProps) {
   return (
     <ol>
       {entries.map((entry) => (
@@ -28,20 +28,16 @@ export function Timeline({ entries, labelDeals, onEdit, onDelete }: TimelineProp
               <time dateTime={entry.occurred_at} className="mono">
                 {formatDateTime(entry.occurred_at)}
               </time>
-              {labelDeals && entry.deal_id !== null && (
-                <Link to={`/deals/${entry.deal_id}`} className="link">
-                  {entry.deal_name}
-                </Link>
-              )}
+              {(linked === 'all' || (linked === 'deals' && entry.deal_id !== null)) && <EntryLink entry={entry} />}
             </p>
             {entry.follow_up_date && <FollowUp entry={entry} />}
           </div>
-          {entry.type !== 'stage_change' && (
+          {change && entry.type !== 'stage_change' && (
             <div className={styles.actions}>
               <RowActions
                 name={`activity: ${entry.description}`}
-                onEdit={() => onEdit(entry)}
-                onDelete={() => onDelete(entry)}
+                onEdit={() => change.onEdit(entry)}
+                onDelete={() => change.onDelete(entry)}
               />
             </div>
           )}

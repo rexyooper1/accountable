@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { Entry } from '../../api/types'
+import type { Entry } from '../api/types'
 
 /** A link to the contact or deal an entry was logged on. */
 export function EntryLink({ entry }: { entry: Entry }) {

@@ -42,7 +42,7 @@ export const useContact = (id: number) =>
 export const useDeal = (id: number) =>
   useQuery({ queryKey: ['deals', id], queryFn: () => get<Deal>(`/deals/${id}`) })
 
-export const useTimeline = (kind: 'contacts' | 'deals', id: number) =>
+export const useTimeline = (kind: RecordKind, id: number) =>
   useQuery({ queryKey: [kind, id, 'timeline'], queryFn: () => get<Entry[]>(`/${kind}/${id}/timeline`) })
 
 /** Never kept, so the figures are worked out afresh each time the dashboard is opened. */

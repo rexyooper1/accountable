@@ -39,5 +39,12 @@ def for_contact(conn: Connection, contact_id: int) -> list[dict[str, Any]]:
     )
 
 
+def for_organization(conn: Connection, organization_id: int) -> list[dict[str, Any]]:
+    """The activities logged on its contacts and on its deals, whoever leads them."""
+    its_contacts = contacts.c.organization_id == organization_id
+    its_deals = deals.c.organization_id == organization_id
+    return _read(conn, entries().where(or_(its_contacts, its_deals)))
+
+
 def _read(conn: Connection, query: Select) -> list[dict[str, Any]]:
     return [dict(row) for row in conn.execute(newest_first(query)).mappings()]

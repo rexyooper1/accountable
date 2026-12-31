@@ -3,7 +3,7 @@ import { EntryIcon } from '../../components/EntryIcon'
 import { Panel } from '../../components/Panel'
 import { Empty } from '../../components/States'
 import { formatDateTime, relativeTime } from '../../lib/dates'
-import { EntryLink } from './EntryLink'
+import { EntryLink } from '../../components/EntryLink'
 import styles from './lists.module.css'
 
 export function RecentActivity({ entries }: { entries: Entry[] }) {
