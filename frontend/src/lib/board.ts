@@ -42,13 +42,13 @@ export function applyMove(deals: Deal[], { id, stage, index }: Move, today: stri
 function changeStage(deal: Deal, stage: Stage, today: string): Deal {
   const probability = usualProbability(stage)
   const wasOpen = isOpen(deal.stage)
-  let { close_date, expected_close_date_before_close: remembered } = deal
+  let { close_date, reopened_close_date } = deal
   if (!isOpen(stage)) {
-    if (wasOpen) remembered = close_date
+    if (wasOpen) reopened_close_date = close_date
     close_date = today
   } else if (!wasOpen) {
-    close_date = remembered ?? close_date
-    remembered = null
+    close_date = reopened_close_date
+    reopened_close_date = null
   }
   return {
     ...deal,
@@ -56,7 +56,7 @@ function changeStage(deal: Deal, stage: Stage, today: string): Deal {
     probability,
     expected_revenue: Math.round((cents(deal.value) * probability) / 100) / 100,
     close_date,
-    expected_close_date_before_close: remembered,
+    reopened_close_date,
     late: isLate({ stage, close_date }, today),
   }
 }

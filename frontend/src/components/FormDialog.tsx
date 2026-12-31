@@ -1,3 +1,4 @@
+import type { UseQueryResult } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useId, type ComponentProps, type ReactNode } from 'react'
@@ -5,7 +6,7 @@ import { useFormContext, FormProvider, type FieldValues, type Path, type UseForm
 import { ApiError, messageOf } from '../api/client'
 import { Button, IconButton } from './Button'
 import styles from './FormDialog.module.css'
-import { Loading } from './States'
+import { Loading, Problem } from './States'
 
 interface FormDialogProps<Input extends FieldValues, Output> {
   title: string
@@ -58,11 +59,23 @@ export function FormDialog<Input extends FieldValues, Output>(props: FormDialogP
   )
 }
 
-/** Shown while the choices a form needs are still being read. */
-export function FormDialogLoading({ title, onClose }: { title: string; onClose: () => void }) {
+interface FormDialogLoadingProps {
+  title: string
+  /** The choices the form needs. */
+  queries: UseQueryResult<unknown>[]
+  onClose: () => void
+}
+
+/** Shown until the choices a form needs have been read, or to say that they couldn't be. */
+export function FormDialogLoading({ title, queries, onClose }: FormDialogLoadingProps) {
+  const failed = queries.filter((query) => query.isLoadingError)
   return (
     <DialogFrame title={title} onClose={onClose}>
-      <Loading />
+      {failed[0] ? (
+        <Problem error={failed[0].error} onRetry={() => failed.forEach((query) => void query.refetch())} />
+      ) : (
+        <Loading />
+      )}
     </DialogFrame>
   )
 }

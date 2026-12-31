@@ -78,10 +78,16 @@ function readPort(variable, usual) {
   process.exit(1)
 }
 
-function isTaken(port) {
+async function isTaken(port) {
+  // "localhost" can mean either address, so a program on the other one could answer in our place.
+  return (await problemWith(port, '127.0.0.1')) !== undefined || (await problemWith(port, '::1')) === 'EADDRINUSE'
+}
+
+/** Why a port can't be used at an address, if it can't. Some computers have no ::1 at all. */
+function problemWith(port, address) {
   return new Promise((resolve) => {
     const server = net.createServer()
-    server.once('error', () => resolve(true))
-    server.listen(port, '127.0.0.1', () => server.close(() => resolve(false)))
+    server.once('error', (error) => resolve(error.code))
+    server.listen(port, address, () => server.close(() => resolve(undefined)))
   })
 }

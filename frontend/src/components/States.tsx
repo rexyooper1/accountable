@@ -19,14 +19,20 @@ interface LoadedProps<T> {
 
 /** Shows what a query found, or that it's loading, or what went wrong with a way to try again. */
 export function Loaded<T>({ query, children }: LoadedProps<T>) {
-  if (query.data !== undefined) return children(query.data)
-  if (query.isPending) return <Loading />
   const missing = query.error instanceof ApiError && query.error.status === 404
+  // What was found before stays on show if it can't be refreshed, unless the record has gone.
+  if (query.data !== undefined && !missing) return children(query.data)
+  if (query.isPending) return <Loading />
+  return <Problem error={query.error} onRetry={missing ? undefined : () => void query.refetch()} />
+}
+
+/** What went wrong, with a way to try again when that could help. */
+export function Problem({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
     <div className={styles.state} role="alert">
-      <p>{messageOf(query.error)}</p>
-      {!missing && (
-        <Button variant="secondary" onClick={() => void query.refetch()}>
+      <p>{messageOf(error)}</p>
+      {onRetry && (
+        <Button variant="secondary" onClick={onRetry}>
           Try again
         </Button>
       )}

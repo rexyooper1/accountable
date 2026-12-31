@@ -6,7 +6,7 @@ This spec turns `docs/intent.md` into requirements and a design that can be buil
 
 The intent left these points open. All eight are now decided; each requirement that depends on one names its concern.
 
-1. **Close date when a deal leaves Won or Lost. Decided:** the deal gets back the expected close date it had before it was won or lost, so a move made by mistake is fully undone. If it never had one (it was created as Won or Lost), the date stays as it is. See R7.6.
+1. **Close date when a deal leaves Won or Lost. Decided:** the deal gets back the expected close date it had before it was won or lost, so a move made by mistake is fully undone. If it had none, it goes back to having none. A deal created as Won or Lost keeps the date it has. See R7.6.
 2. **What "reaches a stage" means in the funnel. Decided:** the funnel uses the stage-change entries the app already logs (R6.6). A deal counts at its furthest stage reached and at every stage before it. Won deals count at every stage up to Won; Lost deals count up to the furthest open stage they reached, so the funnel shows where deals drop out. See R9.6.
 3. **Stage-change entries in the timeline. Decided:** they are created by the app, can't be edited or deleted by hand, have no follow-up, and are deleted with their deal. Keeping them locked also keeps the funnel (concern 2) accurate. See R6.6.
 4. **"Coming up" follow-ups. Decided:** the dashboard shows every overdue follow-up, plus those due in the next 14 days, overdue first. Done ones are hidden. See R9.8.
@@ -95,7 +95,7 @@ Columns:
 - R7.3a In the deal form, the main contact picker lists the deal's organization's contacts first, then everyone else. Any contact can be chosen, including one at another organization or with none. **(concern 5)**
 - R7.4 When a deal moves from an open stage to Won or Lost, the app remembers its expected close date, and its close date becomes today. It can still be edited. Moving between Won and Lost sets the close date to today again but keeps the remembered date.
 - R7.5 When a deal moves to Won, its main contact's status becomes customer.
-- R7.6 A Won or Lost deal can be moved back to an open stage. It takes that stage's probability, and its close date goes back to the expected close date remembered in R7.4. If none was remembered (the deal was created as Won or Lost), the close date stays as it is. Its contact's status is unchanged.
+- R7.6 A Won or Lost deal can be moved back to an open stage. It takes that stage's probability, and its close date goes back to the expected close date remembered in R7.4. If it had no close date while it was open, it has none again. If it was created as Won or Lost, the close date stays as it is. Its contact's status is unchanged.
 - R7.7 A deal is late when its stage is open and its close date is before today.
 - R7.8 Expected revenue of a deal is value × probability. Open totals count only deals in New, Qualified, Proposal and Negotiation.
 
@@ -217,6 +217,7 @@ API (all JSON, under `/api`):
 
 - Validation errors return 422 with a message per field, which the forms show next to the field.
 - Missing records return 404. Breaking a rule (editing a stage-change entry, an activity with both a contact and a deal) returns 400 with a plain message.
+- The backend only answers requests addressed to `localhost` or `127.0.0.1`. There's no sign-in, so this stops another website from pointing its own name at this computer to read or change the data. Anything else gets a 400.
 - "Today" comes from one function, so tests can fix the date.
 - The dashboard is computed with a handful of SQL aggregate queries, not by loading every row into Python.
 

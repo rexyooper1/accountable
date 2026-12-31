@@ -160,6 +160,10 @@ Goal: prove the whole app works for a real person, and fix what doesn't.
 - **Starts:** none
 - **Done when:** everything in Proof is ticked.
 
+### Added after the phases
+
+- **Organization timeline (2026-12-31):** the activities of an organization's contacts and deals on its page, from `GET /organizations/{id}/timeline`. Completes R6.3a and the timeline in R5.1.
+
 ### Traceability check
 
 Every requirement in the spec, and the phase that completes it:
@@ -168,8 +172,8 @@ Every requirement in the spec, and the phase that completes it:
 - **R2 Records and fields:** R2.4 in phase 3; R2.1 to R2.3 in phase 4; R2.5 in phase 5
 - **R3 Tables:** all in phase 4
 - **R4 Deleting:** R4.2 to R4.4 in phase 2; R4.1 in phase 4; R4.5 in phase 5
-- **R5 Record pages:** R5.1 and R5.4 in phase 4; R5.2 and R5.3 in phase 5
-- **R6 Activities and timelines:** all in phase 5
+- **R5 Record pages:** R5.1 (its timeline added after the phases) and R5.4 in phase 4; R5.2 and R5.3 in phase 5
+- **R6 Activities and timelines:** all in phase 5, except R6.3a, added after the phases
 - **R7 Deal rules:** R7.1, R7.2 and R7.4 to R7.6 in phase 2; R7.7 and R7.8 in phase 3; R7.3 and R7.3a in phase 4
 - **R8 Pipeline board:** all in phase 6
 - **R9 Dashboard:** R9.9 in phase 3; the rest in phase 7
@@ -204,7 +208,7 @@ Every requirement in the spec, and the phase that completes it:
 - [x] Close dates: open to Won and to Lost, Won to Lost, back to open with and without a remembered date
 - [x] Winning makes the main contact a customer; reopening leaves the status alone; a deal with no contact can still be won
 - [x] Positions: up, down, across columns, into an empty column, first and last place, new deal at the top
-- [x] Timelines: newest first, a deal's activities follow its current main contact, stage-change entries can't be created, edited or deleted by hand
+- [x] Timelines: newest first, a deal's activities follow its current main contact, an organization's joins its contacts' and deals', stage-change entries can't be created, edited or deleted by hand
 - [x] Dashboard: every figure against a small known data set, months with nothing, win rate with no closed deals, funnel for lost, reopened and skipped-stage deals
 - [x] Follow-up edges: yesterday, today, day 14, day 15, done
 - [x] Seed: counts, every stage and status, late deals, consistent stage history, same data on each run for the same day
@@ -226,6 +230,7 @@ Every requirement in the spec, and the phase that completes it:
 - [x] Board: drag across and within columns, refresh, same place; move a card by keyboard; add a deal in a column; a failed save puts the card back with a message
 - [x] Win a deal: close date is today, contact becomes a customer, dashboard changes; then reopen it and the old date returns
 - [x] Log an activity with a follow-up on a deal: it shows in both timelines and on the dashboard, and can be ticked done there
+- [x] An organization's timeline shows an activity logged on one of its deals and one on a contact, each linked
 - [x] Changes survive an app restart; the reset command restores the sample data
 - [x] No console errors and no requests to other sites on any page
 

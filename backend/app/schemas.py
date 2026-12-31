@@ -159,7 +159,8 @@ class DealOut(BaseModel):
     probability: int
     expected_revenue: Money
     close_date: date | None
-    expected_close_date_before_close: date | None
+    # What the close date would become if a won or lost deal were moved back to an open stage.
+    reopened_close_date: date | None
     late: bool
     position: int
     organization_id: int | None

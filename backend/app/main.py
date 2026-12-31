@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app import seed
@@ -19,6 +20,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Accountable", lifespan=lifespan)
+    # There's no sign-in, so only answer requests addressed to this computer by name. Otherwise a
+    # website could point its own name here and have the browser read or change everything.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     for module in (organizations, contacts, deals, activities, dashboard):
         app.include_router(module.router, prefix="/api")

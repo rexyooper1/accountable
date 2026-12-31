@@ -1,6 +1,7 @@
 """Reading organizations, contacts and deals as the screens show them, and checking links."""
 
 from collections.abc import Mapping
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -9,10 +10,24 @@ from sqlalchemy import Connection, Integer, Select, Table, cast, func, select
 from app import clock
 from app.db import activities, contacts, deals, organizations, to_cents
 from app.errors import InvalidFields, NotFound
-from app.stages import OPEN_STAGES, STAGES, is_open
+from app.stages import OPEN_STAGES, STAGES, is_open, move_text
 
 # Totals are added up in whole cents, so that no stray fractions of a cent creep in.
 VALUE_IN_CENTS = cast(func.round(deals.c.value * 100), Integer)
+
+# Whether a deal was ever won or lost from an open stage, and not only created that way.
+WAS_OPEN = (
+    select(activities.c.id)
+    .where(
+        activities.c.deal_id == deals.c.id,
+        activities.c.type == "stage_change",
+        activities.c.description.in_(
+            [move_text(before, after) for before in OPEN_STAGES for after in ("won", "lost")]
+        ),
+    )
+    .exists()
+    .label("was_open")
+)
 
 KINDS = {organizations: "organization", contacts: "contact", deals: "deal", activities: "activity"}
 
@@ -89,6 +104,7 @@ def list_deals(conn: Connection, *where: Any) -> list[dict[str, Any]]:
     query = (
         select(
             deals,
+            WAS_OPEN,
             organizations.c.name.label("organization_name"),
             contacts.c.name.label("contact_name"),
         )
@@ -108,8 +124,16 @@ def _with_figures(deal: Mapping[str, Any]) -> dict[str, Any]:
     close_date = deal["close_date"]
     return dict(deal) | {
         "expected_revenue": to_cents(deal["value"] * deal["probability"] / 100),
+        "reopened_close_date": None if is_open(deal["stage"]) else reopened_close_date(deal),
         "late": is_open(deal["stage"]) and close_date is not None and close_date < clock.today(),
     }
+
+
+def reopened_close_date(deal: Mapping[str, Any]) -> date | None:
+    """The close date a won or lost deal goes back to: the one it had while it was open, or none
+    if it had none. One created as won or lost keeps the date it has."""
+    remembered = deal["expected_close_date_before_close"]
+    return remembered if remembered or deal["was_open"] else deal["close_date"]
 
 
 def get_organization(conn: Connection, id_: int) -> dict[str, Any]:

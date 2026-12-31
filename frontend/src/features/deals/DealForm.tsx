@@ -36,7 +36,9 @@ export function DealForm(props: DealFormProps) {
   const contacts = useContacts()
   // A select can only show a choice that's in its list, so the lists come first.
   if (!organizations.data || !contacts.data) {
-    return <FormDialogLoading title={titleFor(props.deal)} onClose={props.onClose} />
+    return (
+      <FormDialogLoading title={titleFor(props.deal)} queries={[organizations, contacts]} onClose={props.onClose} />
+    )
   }
   return <LoadedDealForm {...props} organizations={organizations.data} contacts={contacts.data} />
 }

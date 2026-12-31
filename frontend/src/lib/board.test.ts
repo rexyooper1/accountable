@@ -67,14 +67,20 @@ test('a moved deal takes its new stage’s probability, and keeps its own within
 
 test('closing and reopening a deal sets and restores its close date', () => {
   const won = move(1, 'won', 0)
-  expect(find(won, 1)).toMatchObject({ close_date: TODAY, expected_close_date_before_close: '2027-03-01' })
+  expect(find(won, 1)).toMatchObject({ close_date: TODAY, reopened_close_date: '2027-03-01' })
   const lost = applyMove(won, { id: 1, stage: 'lost', index: 0 }, '2026-12-20')
   expect(find(lost, 1)).toMatchObject({
     close_date: '2026-12-20',
-    expected_close_date_before_close: '2027-03-01',
+    reopened_close_date: '2027-03-01',
   })
   const reopened = move(1, 'new', 0, lost)
-  expect(find(reopened, 1)).toMatchObject({ close_date: '2027-03-01', expected_close_date_before_close: null })
+  expect(find(reopened, 1)).toMatchObject({ close_date: '2027-03-01', reopened_close_date: null })
+})
+
+test('a deal with no close date has none again once it is reopened', () => {
+  const won = applyMove([aDeal({ close_date: null })], { id: 1, stage: 'won', index: 0 }, TODAY)
+  expect(find(won, 1).close_date).toBe(TODAY)
+  expect(find(move(1, 'new', 0, won), 1).close_date).toBeNull()
 })
 
 test('a late deal stops being late once it is won', () => {

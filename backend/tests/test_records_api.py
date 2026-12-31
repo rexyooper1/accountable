@@ -98,7 +98,7 @@ def test_a_deal_comes_with_everything_the_screens_show(client, saved):
         "probability": 25,
         "expected_revenue": 2.53,
         "close_date": None,
-        "expected_close_date_before_close": None,
+        "reopened_close_date": None,
         "late": False,
         "position": 0,
         "organization_id": org,
@@ -202,5 +202,5 @@ def test_changes_are_still_there_after_a_restart(client, saved):
     from app.main import create_app
 
     client.post("/api/organizations", json={"name": "Kestrel"})
-    with TestClient(create_app()) as restarted:
+    with TestClient(create_app(), base_url="http://localhost") as restarted:
         assert [org["name"] for org in restarted.get("/api/organizations").json()] == ["Kestrel"]

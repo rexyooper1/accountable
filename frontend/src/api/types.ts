@@ -34,7 +34,8 @@ export interface Deal {
   probability: number
   expected_revenue: number
   close_date: string | null
-  expected_close_date_before_close: string | null
+  /** What the close date would become if a won or lost deal were reopened. */
+  reopened_close_date: string | null
   late: boolean
   position: number
   organization_id: number | null

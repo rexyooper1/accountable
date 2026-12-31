@@ -129,6 +129,28 @@ def test_reopening_a_deal_created_as_won_leaves_its_date_alone(make, fetch, chan
     assert fetch(db.deals, deal)["close_date"] == date(2026, 11, 3)
 
 
+@pytest.mark.parametrize("closed", [["won"], ["lost"], ["won", "lost"]])
+def test_reopening_a_deal_that_had_no_close_date_leaves_it_with_none(make, fetch, change_stage, closed):
+    deal = make.deal(close_date=None)
+    for stage in closed:
+        change_stage(deal, stage)
+    change_stage(deal, "proposal")
+    assert fetch(db.deals, deal)["close_date"] is None
+
+
+def test_a_closed_deal_says_what_its_close_date_would_be_if_reopened(client, saved):
+    def after(*stages, **fields):
+        deal = saved.deal(**fields)
+        for stage in stages:
+            client.post(f"/api/deals/{deal}/move", json={"stage": stage, "index": 0})
+        return client.get(f"/api/deals/{deal}").json()["reopened_close_date"]
+
+    assert after("won", close_date=EXPECTED) == EXPECTED.isoformat()
+    assert after("won", "lost") is None
+    assert after(stage="won", close_date=date(2026, 11, 3)) == "2026-11-03"
+    assert after(close_date=EXPECTED) is None  # It's open already.
+
+
 def test_moving_between_open_stages_leaves_the_close_date_alone(make, fetch, change_stage):
     deal = make.deal(close_date=EXPECTED)
     change_stage(deal, "proposal")

@@ -28,7 +28,9 @@ interface ContactFormProps {
 export function ContactForm(props: ContactFormProps) {
   const organizations = useOrganizations()
   // A select can only show a choice that's in its list, so the list comes first.
-  if (!organizations.data) return <FormDialogLoading title={titleFor(props.contact)} onClose={props.onClose} />
+  if (!organizations.data) {
+    return <FormDialogLoading title={titleFor(props.contact)} queries={[organizations]} onClose={props.onClose} />
+  }
   return <LoadedContactForm {...props} organizations={organizations.data} />
 }
 

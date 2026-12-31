@@ -92,7 +92,9 @@ export function EditActivityForm({ entry, onClose }: { entry: Entry; onClose: ()
 export function LogActivityAnywhereForm({ onClose }: { onClose: () => void }) {
   const contacts = useContacts()
   const deals = useDeals()
-  if (!contacts.data || !deals.data) return <FormDialogLoading title="Log activity" onClose={onClose} />
+  if (!contacts.data || !deals.data) {
+    return <FormDialogLoading title="Log activity" queries={[contacts, deals]} onClose={onClose} />
+  }
   return <LoadedAnywhereForm contacts={contacts.data} deals={deals.data} onClose={onClose} />
 }
 

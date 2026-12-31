@@ -23,5 +23,10 @@ def label(stage: Stage) -> str:
     return stage.capitalize()
 
 
+def move_text(before: Stage, after: Stage) -> str:
+    """What a stage-change entry says."""
+    return f"Moved from {label(before)} to {label(after)}"
+
+
 def is_open(stage: Stage) -> bool:
     return stage in OPEN_STAGES

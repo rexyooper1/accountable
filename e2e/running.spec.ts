@@ -28,20 +28,27 @@ test('changes survive a restart, and the reset command restores the sample data'
   }
 })
 
-test('starting when a port is taken stops with a clear message', async ({ app }, info) => {
-  const taken = 5480 + info.parallelIndex
-  const other = net.createServer().listen(taken, '127.0.0.1')
-  await new Promise((resolve) => other.once('listening', resolve))
-  const result = spawnSync(process.execPath, ['scripts/dev.mjs'], {
-    cwd: path.join(import.meta.dirname, '..'),
-    env: { ...app.env, ACCOUNTABLE_WEB_PORT: String(taken), ACCOUNTABLE_API_PORT: String(8480 + info.parallelIndex) },
-    encoding: 'utf8',
-    timeout: 10_000,
+// "localhost" can mean either address, so a program on either one is in the way.
+for (const [index, address] of ['127.0.0.1', '::1'].entries()) {
+  test(`starting when a port is taken on ${address} stops with a clear message`, async ({ app }, info) => {
+    const taken = 5480 + 10 * index + info.parallelIndex
+    const other = net.createServer().listen(taken, address)
+    const listening = await new Promise((resolve) => {
+      other.once('listening', () => resolve(true))
+      other.once('error', () => resolve(false))
+    })
+    test.skip(!listening, `This computer has no ${address}`)
+    const result = spawnSync(process.execPath, ['scripts/dev.mjs'], {
+      cwd: path.join(import.meta.dirname, '..'),
+      env: { ...app.env, ACCOUNTABLE_WEB_PORT: String(taken), ACCOUNTABLE_API_PORT: String(taken + 3000) },
+      encoding: 'utf8',
+      timeout: 10_000,
+    })
+    other.close()
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain(`port ${taken} is already being used by another program`)
   })
-  other.close()
-  expect(result.status).toBe(1)
-  expect(result.stderr).toContain(`port ${taken} is already being used by another program`)
-})
+}
 
 test('deleting a deal from its page goes back to the list', async ({ page }) => {
   await page.goto('/deals')
@@ -50,4 +57,26 @@ test('deleting a deal from its page goes back to the list', async ({ page }) => 
   await dialog(page).getByRole('button', { name: 'Delete' }).click()
   await expect(page).toHaveURL('/deals')
   await expect(page.getByText('29 deals')).toBeVisible()
+})
+
+test.describe('going back to a deleted record', () => {
+  // The browser logs the refusal itself.
+  test.use({ expectedErrors: [/404/] })
+
+  for (const [list, first] of [
+    ['deals', 'ERP integration'],
+    ['contacts', 'Joel Haddad'],
+    ['organizations', 'Kestrel Manufacturing'],
+  ] as const) {
+    test(`in ${list} says it's gone`, async ({ page }) => {
+      await page.goto(`/${list}`)
+      await row(page, first).getByRole('link', { name: first }).click()
+      await page.getByRole('button', { name: 'Delete', exact: true }).click()
+      await dialog(page).getByRole('button', { name: 'Delete' }).click()
+      await expect(page.getByRole('searchbox')).toBeVisible()
+      await page.goBack()
+      await expect(page.getByRole('alert')).toContainText('no longer exists')
+      await expect(page.getByRole('heading', { name: first })).toHaveCount(0)
+    })
+  }
 })

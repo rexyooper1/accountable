@@ -95,7 +95,7 @@ def client() -> Iterator[TestClient]:
     """The whole app, on a database that exists already and is empty."""
     with db.writing() as connection:
         db.metadata.create_all(connection)
-    with TestClient(create_app()) as test_client:
+    with TestClient(create_app(), base_url="http://localhost") as test_client:
         yield test_client
 
 

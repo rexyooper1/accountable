@@ -134,15 +134,15 @@ def count_organizations() -> int:
 
 def test_a_new_database_is_filled_on_first_start():
     assert not db.database_path().exists()
-    with TestClient(create_app()):
+    with TestClient(create_app(), base_url="http://localhost"):
         pass
     assert count_organizations() == 15
 
 
 def test_an_existing_database_is_left_alone():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         for org in client.get("/api/organizations").json():
             client.delete(f"/api/organizations/{org['id']}")
-    with TestClient(create_app()):
+    with TestClient(create_app(), base_url="http://localhost"):
         pass
     assert count_organizations() == 0

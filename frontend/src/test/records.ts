@@ -11,7 +11,7 @@ export function aDeal(fields: Partial<Deal> = {}): Deal {
     probability: 10,
     expected_revenue: 100,
     close_date: '2027-03-01',
-    expected_close_date_before_close: null,
+    reopened_close_date: null,
     late: false,
     position: 0,
     organization_id: 1,

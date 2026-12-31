@@ -3,8 +3,8 @@ import { aContact } from '../../test/records'
 import { closeDateFor, groupContacts } from './dealFields'
 
 const TODAY = '2026-12-17'
-const open = { stage: 'new', close_date: '2027-03-01', expected_close_date_before_close: null } as const
-const won = { stage: 'won', close_date: '2026-11-01', expected_close_date_before_close: '2027-01-05' } as const
+const open = { stage: 'new', close_date: '2027-03-01', reopened_close_date: null } as const
+const won = { stage: 'won', close_date: '2026-11-01', reopened_close_date: '2027-01-05' } as const
 
 test('choosing Won or Lost fills in today', () => {
   expect(closeDateFor({ from: 'new', to: 'won', entered: '2027-03-01', deal: open, today: TODAY })).toBe(TODAY)
@@ -24,14 +24,19 @@ test('choosing the stage the deal already has brings its own date back', () => {
   expect(closeDateFor({ from: 'new', to: 'won', entered: '2027-01-05', deal: won, today: TODAY })).toBe('2026-11-01')
 })
 
-test('a deal reopened with no remembered date keeps the date it has', () => {
-  const created = { ...won, expected_close_date_before_close: null }
-  expect(closeDateFor({ from: 'won', to: 'new', entered: '2026-11-01', deal: created, today: TODAY })).toBe('2026-11-01')
+test('a deal that had no close date is reopened with none', () => {
+  const undated = { ...won, reopened_close_date: null }
+  expect(closeDateFor({ from: 'won', to: 'new', entered: '2026-11-01', deal: undated, today: TODAY })).toBe('')
 })
 
 test('a new deal keeps a date already entered, and Won fills in a blank one', () => {
   expect(closeDateFor({ from: 'new', to: 'won', entered: '2026-12-01', deal: undefined, today: TODAY })).toBe('2026-12-01')
   expect(closeDateFor({ from: 'new', to: 'won', entered: '', deal: undefined, today: TODAY })).toBe(TODAY)
+})
+
+test('the date that Won filled in for a new deal goes when it is open again', () => {
+  expect(closeDateFor({ from: 'won', to: 'new', entered: TODAY, deal: undefined, today: TODAY })).toBe('')
+  expect(closeDateFor({ from: 'won', to: 'new', entered: '2027-02-02', deal: undefined, today: TODAY })).toBe('2027-02-02')
 })
 
 test('the organization’s own contacts come first', () => {

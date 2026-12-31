@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import Connection, insert, inspect
 
 from app import clock, db
-from app.stages import OPEN_STAGES, STAGES, USUAL_PROBABILITY, label
+from app.stages import OPEN_STAGES, STAGES, USUAL_PROBABILITY, move_text
 
 # Name, industry, notes, then its people: name, job title, status.
 ORGANIZATIONS = [
@@ -285,7 +285,7 @@ class _SampleData:
             self._insert(
                 db.activities, self._time(days_ago, hour, self.random.randint(0, 59)),
                 type="stage_change", deal_id=deal_id,
-                description=f"Moved from {label(before)} to {label(after)}",
+                description=move_text(before, after),
             )  # fmt: skip
 
     def _add_activities(self) -> None:

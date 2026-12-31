@@ -10,8 +10,8 @@ from app import clock
 from app.db import activities, contacts, deals
 from app.errors import NotFound
 from app.schemas import DealIn, MoveIn
-from app.services.records import check_links
-from app.stages import USUAL_PROBABILITY, Stage, is_open, label
+from app.services.records import WAS_OPEN, check_links, reopened_close_date
+from app.stages import USUAL_PROBABILITY, Stage, is_open, move_text
 
 TOP = 0
 
@@ -72,7 +72,7 @@ def log_stage_change(conn: Connection, deal_id: int, before: Stage, after: Stage
     conn.execute(
         insert(activities).values(
             type="stage_change",
-            description=f"Moved from {label(before)} to {label(after)}",
+            description=move_text(before, after),
             occurred_at=now,
             deal_id=deal_id,
             created_at=now,
@@ -111,12 +111,13 @@ def _closing_dates(before: Mapping[str, Any], stage: Stage) -> dict[str, date | 
         remembered = close_date if is_open(before["stage"]) else remembered
         close_date = clock.today()
     elif not is_open(before["stage"]):
-        close_date, remembered = remembered or close_date, None
+        close_date, remembered = reopened_close_date(before), None
     return {"close_date": close_date, "expected_close_date_before_close": remembered}
 
 
 def _get(conn: Connection, deal_id: int) -> Mapping[str, Any]:
-    deal = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().one_or_none()
+    query = select(deals, WAS_OPEN).where(deals.c.id == deal_id)
+    deal = conn.execute(query).mappings().one_or_none()
     if deal is None:
         raise NotFound("deal")
     return deal
